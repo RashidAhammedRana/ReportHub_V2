@@ -1,21 +1,29 @@
-﻿@model ReportHub_V2.Models.TblFinFabRcvRtn
+﻿@model ReportHub_V2.ViewModels.FinishFabricReceiveReturnViewModel
+
+@using Microsoft.AspNetCore.Mvc.Rendering
 
 @{
     ViewData["Title"] = "Fabric Receive Return";
+
+    var batches = ViewBag.BatchList as IEnumerable<SelectListItem>
+        ?? Enumerable.Empty<SelectListItem>();
 }
 
+<link href="~/css/finfabrcvrtn.css" rel="stylesheet" />
 
 <div class="container-fluid mt-3">
 
     <div class="card shadow-sm">
 
         <div class="card-header bg-primary text-white">
-            <h5 class="mb-0">Fabric Receive Return Entry</h5>
+            <h5 class="mb-0">
+                Finish Fabric Receive Return Entry
+            </h5>
         </div>
 
         <div class="card-body">
 
-            <form asp-controller="FanishFabricReceiveReturn"
+            <form asp-controller="FinishFabricReceiveReturn"
                   asp-action="Create"
                   method="post"
                   id="receiveReturnForm">
@@ -23,18 +31,20 @@
                 @Html.AntiForgeryToken()
 
                 <div asp-validation-summary="ModelOnly"
-                     class="text-danger mb-3"></div>
+                     class="text-danger mb-3">
+                </div>
 
-                <input type="hidden" asp-for="ProdId" id="ProdId" />
 
                 <!-- STORE AND BATCH -->
+
                 <div class="row">
 
-                    <!-- STORE DROPDOWN -->
-                    <div class="col-md-6 mb-3">
+                    <div class="col-md-3 mb-2">
 
-                        <label asp-for="StoreName" class="form-label">
-                            Store Name <span class="text-danger">*</span>
+                        <label asp-for="StoreName"
+                               class="form-label">
+                            Store Name
+                            <span class="text-danger">*</span>
                         </label>
 
                         <select asp-for="StoreName"
@@ -86,19 +96,23 @@
 
                     </div>
 
-                    <!-- BATCH DROPDOWN -->
-                    <div class="col-md-6 mb-3">
 
-                        <label asp-for="BatchNo" class="form-label">
-                            Batch No <span class="text-danger">*</span>
+                    <div class="col-md-3 mb-2">
+
+                        <label asp-for="BatchNo"
+                               class="form-label">
+                            Batch No
+                            <span class="text-danger">*</span>
                         </label>
 
                         <select asp-for="BatchNo"
-                                asp-items="@(ViewBag.BatchList as IEnumerable<SelectListItem>)"
+                                asp-items="batches"
                                 class="form-select"
                                 id="BatchNo">
 
-                            <option value="">-- Select Batch No --</option>
+                            <option value="">
+                                -- Search or Select Batch No --
+                            </option>
 
                         </select>
 
@@ -111,129 +125,76 @@
 
                 <hr />
 
-                <!-- AVAILABLE ROLLS -->
-                <h6 class="mb-3">Available Rolls</h6>
+                <div class="d-flex justify-content-between align-items-center mb-2">
 
-                <div class="table-responsive">
+                    <h6 class="mb-0">
+                        <strong> Available Rolls </strong>
+                    </h6>
 
-                    <table class="table table-bordered table-striped table-hover">
-
-                        <thead class="table-dark">
-                            <tr>
-                                <th>Select</th>
-                                <th>Batch No</th>
-                                <th>Company Name</th>
-                                <th>Product ID</th>
-                                <th>Item Description</th>
-                                <th>Barcode No</th>
-                                <th>Available Quantity</th>
-                            </tr>
-                        </thead>
-
-                        <tbody id="rollTableBody">
-
-                            <tr>
-                                <td colspan="7" class="text-center text-muted">
-                                    Select Store and Batch No
-                                </td>
-                            </tr>
-
-                        </tbody>
-
-                    </table>
+                    <span class="badge bg-primary"
+                          id="selectedCount">
+                        Selected: 0
+                    </span>
 
                 </div>
 
-                <hr />
+                <div class="roll-wrapper">
 
-                <!-- SELECTED ROLL DETAILS -->
-                <h6 class="mb-3">Selected Roll Details</h6>
+                    <!-- COLUMN HEADER -->
 
-                <div class="row">
+                    <div class="roll-header">
 
-                    <!-- COMPANY NAME -->
-                    <div class="col-md-4 mb-3">
+                        <div>
+                            <input type="checkbox"
+                                   id="selectAllRolls"
+                                   class="form-check-input" />
 
-                        <label asp-for="CompanyName" class="form-label">
-                            Company Name
-                        </label>
+                            @* <label for="selectAllRolls">Select All</label> *@
+                        </div>
 
-                        <input asp-for="CompanyName"
-                               class="form-control"
-                               id="CompanyName"
-                               readonly />
+                        <div>Batch No</div>
 
-                    </div>
+                        <div>Company Name</div>
 
-                    <!-- ITEM DESCRIPTION -->
-                    <div class="col-md-4 mb-3">
+                        <div>Barcode No</div>
 
-                        <label asp-for="ItemDescription" class="form-label">
-                            Item Description
-                        </label>
+                        <div>Available Qty</div>
 
-                        <input asp-for="ItemDescription"
-                               class="form-control"
-                               id="ItemDescription"
-                               readonly />
+                        <div>Item Description</div>
 
                     </div>
 
-                    <!-- BARCODE -->
-                    <div class="col-md-4 mb-3">
 
-                        <label asp-for="BarcodeNo" class="form-label">
-                            Barcode No
-                        </label>
+                    <!-- ROLL DATA -->
 
-                        <input asp-for="BarcodeNo"
-                               type="number"
-                               class="form-control"
-                               id="BarcodeNo"
-                               readonly />
+                    <div id="rollDataContainer">
 
-                    </div>
-
-                    <!-- AVAILABLE QUANTITY -->
-                    <div class="col-md-4 mb-3">
-
-                        <label asp-for="AvailableQnty" class="form-label">
-                            Available Quantity
-                        </label>
-
-                        <input asp-for="AvailableQnty"
-                               type="number"
-                               step="0.01"
-                               class="form-control"
-                               id="AvailableQnty"
-                               readonly />
+                        <div class="text-center text-muted p-3">
+                            Select Store and Batch No
+                        </div>
 
                     </div>
 
                 </div>
 
-                <hr />
+                <div class="d-flex justify-content-end gap-2 pt-2">
 
-                <!-- BUTTONS -->
-                <div class="d-flex justify-content-end gap-2">
-
-                    <a asp-controller="FanishFabricReceiveReturn"
+                    <a asp-controller="FinishFabricReceiveReturn"
                        asp-action="FanishFabricReceiveReturnList"
                        class="btn btn-secondary">
-                        Back
-                    </a>
 
-                    <button type="reset"
-                            class="btn btn-warning"
-                            id="resetBtn">
-                        Reset
-                    </button>
+                        Back
+
+                    </a>
 
                     <button type="submit"
                             class="btn btn-primary"
                             id="saveBtn"
                             disabled>
-                        <i class="fa fa-save"></i> Save
+
+                        <i class="fa fa-save"></i>
+                        Save
+
                     </button>
 
                 </div>
@@ -257,320 +218,519 @@
 
         $(document).ready(function () {
 
-            let batchLoaded = false;
-            let batchLoading = false;
             let availableRollRequest = null;
 
+            // =====================================
+            // SELECT2
+            // =====================================
 
-            // CLEAR SELECTED ROLL DETAILS
-            function clearRollDetails() {
-
-                $("#ProdId").val("");
-                $("#CompanyName").val("");
-                $("#ItemDescription").val("");
-                $("#BarcodeNo").val("");
-                $("#AvailableQnty").val("");
-
-                $("#saveBtn").prop("disabled", true);
-
-            }
+            $("#BatchNo").select2({
+                placeholder: "-- Search or Select Batch No --",
+                allowClear: true,
+                width: "100%",
+                minimumResultsForSearch: 0
+            });
 
 
-            // RESET ROLL TABLE
-            function resetRollTable(message) {
+            // =====================================
+            // RESET ROLL CONTAINER
+            // =====================================
 
-                $("#rollTableBody").html(`
-                    <tr>
-                        <td colspan="7" class="text-center text-muted">
-                            ${message}
-                        </td>
-                    </tr>
+            function resetRollContainer(message) {
+
+                $("#rollDataContainer").html(`
+                    <div class="text-center text-muted p-3">
+                        ${message}
+                    </div>
                 `);
 
+                $("#selectAllRolls").prop("checked", false);
+
+                updateSelectedCount();
+
             }
 
 
-            // LOAD BATCH LIST
-            // SP_GET_BATCH_NO HAS NO PARAMETERS
-                    function loadBatchList() {
+            // =====================================
+            // CANCEL PREVIOUS REQUEST
+            // =====================================
 
-            if (batchLoaded || batchLoading) return;
-
-            batchLoading = true;
-
-            $("#BatchNo")
-                .prop("disabled", true)
-                .empty()
-                .append('<option value="">Loading batches...</option>');
-
-            $.ajax({
-
-                url: '@Url.Action("GetBatchNo", "FinishFabricReceiveReturn")',
-                type: 'GET',
-                dataType: 'json',
-
-                success: function (data) {
-
-                    console.log("Batch API Response:", data);
-
-                    $("#BatchNo")
-                        .empty()
-                        .append('<option value="">-- Select Batch No --</option>');
-
-                    if (!data || data.length === 0) {
-
-                        $("#BatchNo").append(
-                            '<option value="">No batches found</option>'
-                        );
-
-                        return;
-                    }
-
-                    $.each(data, function (i, item) {
-
-                        $("#BatchNo").append(
-                            $("<option>", {
-                                value: item.value,
-                                text: item.text
-                            })
-                        );
-
-                    });
-
-                    batchLoaded = true;
-                },
-
-                error: function (xhr, status, error) {
-
-                    console.error("Batch Loading Error:", {
-                        statusCode: xhr.status,
-                        status: status,
-                        error: error,
-                        response: xhr.responseText
-                    });
-
-                    $("#BatchNo")
-                        .empty()
-                        .append('<option value="">Failed to load batches</option>');
-
-                    alert(
-                        "Batch Loading Failed!\n" +
-                        "HTTP Status: " + xhr.status +
-                        "\nError: " + error +
-                        "\nCheck browser console for details."
-                    );
-
-                },
-
-                complete: function () {
-
-                    batchLoading = false;
-
-                    $("#BatchNo").prop("disabled", false);
-
-                }
-
-            });
-        }
-
-
-            // LOAD BATCH ON FIRST CLICK
-            $("#BatchNo").on("mousedown focus", function () {
-
-                loadBatchList();
-
-            });
-
-
-            // STORE CHANGE
-            // BATCH LIST WILL NOT RELOAD
-            $("#StoreName").change(function () {
-
-                clearRollDetails();
+            function cancelPreviousRequest() {
 
                 if (availableRollRequest) {
 
                     availableRollRequest.abort();
+
                     availableRollRequest = null;
 
                 }
 
-                $("#BatchNo").val("");
+            }
 
-                resetRollTable("Select Batch No");
+
+            // =====================================
+            // UPDATE SELECTED COUNT
+            // =====================================
+
+            function updateSelectedCount() {
+
+                let total = $(".roll-checkbox").length;
+
+                let selected = $(".roll-checkbox:checked").length;
+
+                $("#selectedCount").text(
+                    "Selected: " + selected + " / " + total
+                );
+
+                $("#saveBtn").prop(
+                    "disabled",
+                    selected === 0
+                );
+
+                $("#selectAllRolls").prop(
+                    "checked",
+                    total > 0 && total === selected
+                );
+
+                $("#selectAllRolls").prop(
+                    "indeterminate",
+                    selected > 0 && selected < total
+                );
+
+            }
+
+
+            // =====================================
+            // STORE CHANGE
+            // =====================================
+
+            $("#StoreName").on("change", function () {
+
+                cancelPreviousRequest();
+
+                $("#BatchNo").val(null).trigger("change.select2");
+
+                resetRollContainer(
+                    "Select Store and Batch No"
+                );
 
             });
 
 
+            // =====================================
             // BATCH CHANGE
-            // LOAD AVAILABLE ROLLS
-                    // BATCH CHANGE - LOAD AVAILABLE ROLLS
-        $("#BatchNo").change(function () {
+            // =====================================
 
-            var batchNo = $(this).val();
-            var selectedStore = $("#StoreName").val();
+            $("#BatchNo").on("change", function () {
 
-            clearRollDetails();
+                let batchNo = $(this).val();
 
-            if (!batchNo || !selectedStore) {
-                resetRollTable("Please select Store and Batch No");
+                let selectedStore = $("#StoreName").val();
+
+                cancelPreviousRequest();
+
+                if (!batchNo || !selectedStore) {
+
+                    resetRollContainer(
+                        "Please select Store and Batch No"
+                    );
+
+                    return;
+
+                }
+
+                resetRollContainer("Loading available rolls...");
+
+
+                availableRollRequest = $.ajax({
+
+                    url: '@Url.Action("GetAvailableRolls", "FinishFabricReceiveReturn")',
+
+                    type: "GET",
+
+                    dataType: "json",
+
+                    timeout: 130000,
+
+                    data: {
+                        batchNo: batchNo
+                    },
+
+
+
+        success: function (response) {
+
+            console.log("Available Rolls Response:", response);
+
+            $("#rollDataContainer").empty();
+
+            if (!response || !response.success) {
+
+                Swal.fire({
+                    icon: "error",
+                    title: "Error!",
+                    text: response?.message || "Unable to load rolls."
+                });
+
                 return;
             }
 
-            $("#rollTableBody").html(`
-                <tr>
-                    <td colspan="7" class="text-center">
-                        Loading available rolls...
-                    </td>
-                </tr>
+            let totalRolls = response.totalRolls;
+            let returnedCount = response.returnedCount;
+            let availableCount = response.availableCount;
+
+            // =================================
+            // ALL BARCODE ALREADY RETURNED
+            // =================================
+
+            if (response.allReturned) {
+
+                resetRollContainer(
+                    "All rolls have already been returned."
+                );
+
+                Swal.fire({
+                    icon: "info",
+                    title: "All Rolls Returned!",
+                    html: `
+                        <div class="text-center">
+                            <h5>Batch No: ${response.batchNo}</h5>
+                            <hr>
+                            <h4 class="text-danger">
+                                ${returnedCount} / ${totalRolls}
+                            </h4>
+                            <p>All barcodes have already been returned.</p>
+                        </div>
+                    `,
+                    confirmButtonText: "OK"
+                });
+
+                return;
+            }
+
+            // =================================
+            // SOME BARCODE ALREADY RETURNED
+            // =================================
+
+            if (returnedCount > 0) {
+
+                Swal.fire({
+                    icon: "warning",
+                    title: "Previously Returned!",
+                    html: `
+                        <div class="text-center">
+
+                            <h5>Batch No: ${response.batchNo}</h5>
+
+                            <hr>
+
+                            <p>
+                                Total Rolls:
+                                <strong>${totalRolls}</strong>
+                            </p>
+
+                            <p class="text-danger">
+                                Already Returned:
+                                <strong>${returnedCount}</strong>
+                            </p>
+
+                            <p class="text-success">
+                                Available Rolls:
+                                <strong>${availableCount}</strong>
+                            </p>
+
+                            <hr>
+
+                            <p>Already returned barcodes will not be displayed.</p>
+
+                        </div>
+                    `,
+                    confirmButtonText: "Continue"
+                });
+
+            }
+
+            // =================================
+            // NO AVAILABLE ROLLS
+            // =================================
+
+            if (!response.data || response.data.length === 0) {
+
+                resetRollContainer("No available rolls found!");
+
+                return;
+            }
+
+            // =================================
+            // FILTER BY STORE
+            // =================================
+
+            let filteredData = response.data.filter(function (item) {
+
+                return (item.storE_NAME || "")
+                    .trim()
+                    .toLowerCase() === selectedStore.trim().toLowerCase();
+
+            });
+
+            if (filteredData.length === 0) {
+
+                resetRollContainer(
+                    "No available rolls found for selected Store!"
+                );
+
+                return;
+            }
+
+            // =================================
+            // DISPLAY AVAILABLE ROLLS
+            // =================================
+
+            $("#availableRollsContainer").empty();
+
+            // HEADER
+            $("#availableRollsContainer").append(`
+                <div class="roll-header">
+                    <div>
+                        <input type="checkbox" id="selectAllRolls">
+                    </div>
+                    <div>Batch No</div>
+                    <div>Company Name</div>
+                    <div>Barcode No</div>
+                    <div>Available Qty</div>
+                    <div>Item Description</div>
+                </div>
             `);
 
-            $.ajax({
+            $("#availableRollsContainer").append(
+                '<div id="rollDataContainer"></div>'
+            );
 
-                url: '@Url.Action("GetAvailableRolls", "FanishFabricReceiveReturn")',
+            $.each(filteredData, function (index, item) {
 
-                type: 'GET',
+                let row = $("<div>", {
+                    class: "roll-data"
+                });
 
-                data: {
-                    batchNo: batchNo
-                },
+                let checkbox = $("<input>", {
+                    type: "checkbox",
+                    class: "form-check-input roll-checkbox"
+                });
 
-                success: function (data) {
+                checkbox.data("roll", item);
 
-                    var filteredData = data.filter(function (item) {
+                row.append($("<div>").append(checkbox));
 
-                        return (item.storeName || "").trim().toLowerCase()
-                            === selectedStore.trim().toLowerCase();
+                function addField(value) {
 
-                    });
-
-                    $("#rollTableBody").empty();
-
-                    if (filteredData.length === 0) {
-                        resetRollTable("No available rolls found!");
-                        return;
-                    }
-
-                    $.each(filteredData, function (i, item) {
-
-                        var checkbox = $("<input>", {
-                            type: "checkbox",
-                            class: "form-check-input roll-checkbox"
-                        });
-
-                        checkbox.data("roll", item);
-
-                        var row = $("<tr>");
-
-                        row.append($("<td>").append(checkbox));
-                        row.append($("<td>").text(item.batchNo || ""));
-                        row.append($("<td>").text(item.companyName || ""));
-                        row.append($("<td>").text(item.prodId || ""));
-                        row.append($("<td>").text(item.itemDescription || ""));
-                        row.append($("<td>").text(item.barcodeNo || ""));
-                        row.append($("<td>").text(item.availableQnty ?? 0));
-
-                        $("#rollTableBody").append(row);
-
-                    });
-
-                },
-
-                error: function () {
-                    resetRollTable("Failed to load available rolls!");
+                    row.append(
+                        $("<div>").append(
+                            $("<input>", {
+                                type: "text",
+                                class: "form-control form-control-sm",
+                                readonly: true,
+                                value: value ?? "",
+                                title: value ?? ""
+                            })
+                        )
+                    );
                 }
+
+                addField(item.batcH_NO);
+                addField(item.companY_NAME);
+                addField(item.barcodE_NO);
+                addField(item.availablE_QNTY);
+                addField(item.iteM_DESCRIPTION);
+
+                $("#rollDataContainer").append(row);
 
             });
 
-        });
+            console.log("Available Rolls:", filteredData.length);
+        },
 
 
-            // SELECT ONLY ONE ROLL
-            $(document).on("change", ".roll-checkbox", function () {
 
-                $(".roll-checkbox")
-                    .not(this)
-                    .prop("checked", false);
+                    error: function (xhr, status, error) {
 
-                clearRollDetails();
+                        if (status === "abort") return;
 
-                if (!this.checked) {
-                    return;
-                }
+                        console.error(
+                            "Roll Loading Error:",
+                            xhr.responseText
+                        );
 
-                var item = $(this).data("roll");
+                        resetRollContainer(
+                            status === "timeout"
+                                ? "Request timed out. Please try again."
+                                : "Failed to load available rolls."
+                        );
 
-                $("#ProdId").val(item.prodId);
-
-                $("#CompanyName").val(item.companyName);
-
-                $("#ItemDescription").val(item.itemDescription);
-
-                $("#BarcodeNo").val(item.barcodeNo);
-
-                $("#AvailableQnty").val(item.availableQnty);
-
-                $("#saveBtn").prop("disabled", false);
-
-            });
+                    },
 
 
-            // RESET FORM
-            $("#resetBtn").click(function () {
+                    complete: function () {
 
-                setTimeout(function () {
-
-                    batchLoaded = false;
-                    batchLoading = false;
-
-                    if (availableRollRequest) {
-
-                        availableRollRequest.abort();
                         availableRollRequest = null;
 
                     }
 
-                    $("#BatchNo")
-                        .empty()
-                        .append('<option value="">-- Click to Load Batch No --</option>')
-                        .prop("disabled", false);
-
-                    resetRollTable("Select Store and Batch No");
-
-                    clearRollDetails();
-
-                }, 0);
+                });
 
             });
 
 
+        // =====================================
+        // SELECT ALL CHECKBOX
+        // =====================================
+
+        $(document).on("change", "#selectAllRolls", function () {
+
+            let checked = $(this).is(":checked");
+
+            $(".roll-checkbox").prop("checked", checked);
+
+            updateSelectedBarcodes();
+        });
+
+
+        // =====================================
+        // INDIVIDUAL CHECKBOX
+        // =====================================
+
+        $(document).on("change", ".roll-checkbox", function () {
+
+            let total = $(".roll-checkbox").length;
+
+            let selected = $(".roll-checkbox:checked").length;
+
+            $("#selectAllRolls").prop(
+                "checked",
+                total > 0 && total === selected
+            );
+
+            updateSelectedBarcodes();
+        });
+
+
+        // =====================================
+        // UPDATE HIDDEN BARCODE INPUTS
+        // =====================================
+
+        function updateSelectedBarcodes() {
+
+            // Remove previous hidden inputs
+            $(".barcode-hidden-input").remove();
+
+            // Collect all selected Barcode
+            $(".roll-checkbox:checked").each(function () {
+
+                let item = $(this).data("roll");
+
+                if (item && item.barcodE_NO) {
+
+                    $("<input>", {
+                        type: "hidden",
+                        name: "BarcodeNos",
+                        value: item.barcodE_NO,
+                        class: "barcode-hidden-input"
+                    }).appendTo("#receiveReturnForm");
+
+                }
+
+            });
+
+            console.log(
+                "Selected Barcodes:",
+                $("input[name='BarcodeNos']").map(function () {
+                    return this.value;
+                }).get()
+            );
+
+            $("#saveBtn").prop(
+                "disabled",
+                $(".barcode-hidden-input").length === 0
+            );
+        }
+
+           $("#receiveReturnForm").on("submit", function (e) {
+
+            updateSelectedBarcodes();
+
+            let barcodeCount = $("input[name='BarcodeNos']").length;
+
+            console.log("Total Barcode Sending:", barcodeCount);
+
+            if (barcodeCount === 0) {
+
+                e.preventDefault();
+
+                alert("Please select at least one Barcode.");
+
+                return false;
+            }
+
+            return true;
+        });
+
+
+            // =====================================
             // FORM SUBMIT VALIDATION
-            $("#receiveReturnForm").submit(function (e) {
+            // =====================================
 
-                if (!$(".roll-checkbox:checked").length) {
+            $("#receiveReturnForm").on("submit", function (e) {
+
+                let store = $("#StoreName").val();
+
+                let batch = $("#BatchNo").val();
+
+                let selected = $(".roll-checkbox:checked").length;
+
+
+                if (!store) {
 
                     e.preventDefault();
 
-                    alert("Please select an available roll first.");
+                    alert("Please select Store Name.");
 
                     return false;
 
                 }
 
-                if (!$("#StoreName").val() || !$("#BatchNo").val()) {
+
+                if (!batch) {
 
                     e.preventDefault();
 
-                    alert("Please select Store and Batch No.");
+                    alert("Please select Batch No.");
 
                     return false;
 
                 }
+
+
+                if (selected === 0) {
+
+                    e.preventDefault();
+
+                    alert("Please select at least one Barcode.");
+
+                    return false;
+
+                }
+
+
+                $("#saveBtn")
+                    .prop("disabled", true)
+                    .text("Saving...");
+
+                return true;
 
             });
 
         });
 
     </script>
+
 }
 

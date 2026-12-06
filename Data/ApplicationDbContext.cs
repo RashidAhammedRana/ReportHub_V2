@@ -155,7 +155,7 @@ namespace ReportHub_V2.Data
 
                 entity.Property(e => e.Ffrrid).HasColumnName("FFRRID");
                 entity.Property(e => e.AvailableQnty).HasColumnName("AVAILABLE_QNTY");
-                entity.Property(e => e.BarcodeNo).HasColumnName("BARCODE_NO");
+                entity.Property(e => e.BarcodeNo).HasMaxLength(50).HasColumnName("BARCODE_NO");
                 entity.Property(e => e.BatchNo)
                     .HasMaxLength(50)
                     .HasColumnName("BATCH_NO");

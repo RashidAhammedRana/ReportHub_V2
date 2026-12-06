@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
 using ReportHub_V2.Data;
 using ReportHub_V2.Models;
+using ReportHub_V2.ViewModels;
 
 namespace ReportHub_V2.Controllers
 {
@@ -38,61 +39,80 @@ namespace ReportHub_V2.Controllers
             public string? BATCH_NO { get; set; }
             public string? COMPANY_NAME { get; set; }
             public string? STORE_NAME { get; set; }
-            public int? PROD_ID { get; set; }
+            public decimal? PROD_ID { get; set; }
             public string? ITEM_DESCRIPTION { get; set; }
-            public int? BARCODE_NO { get; set; }
+            public string? BARCODE_NO { get; set; }
             public double? AVAILABLE_QNTY { get; set; }
         }
 
-
         // ==========================================
-        // LOAD BATCH LIST
+        // LOAD BATCH DROPDOWN
         // ==========================================
 
         private async Task LoadBatchNo()
         {
-            var batchList = await _context.Database
-                .SqlQueryRaw<BatchDto>(
-                    "EXEC dbo.SP_GET_BATCH_NO")
-                .ToListAsync();
+            try
+            {
+                var batchList = await _context.Database
+                    .SqlQueryRaw<BatchDto>(
+                        "EXEC dbo.SP_GET_BATCH_NO")
+                    .ToListAsync();
 
-            ViewBag.BatchList = batchList
-                .Where(x => !string.IsNullOrWhiteSpace(x.BATCH_NO))
-                .Select(x => new SelectListItem
-                {
-                    Value = x.BATCH_NO,
-                    Text = x.BATCH_NO
-                })
-                .ToList();
-        }
+                var dropdownList = batchList
+                    .Where(x => !string.IsNullOrWhiteSpace(x.BATCH_NO))
+                    .Select(x => new SelectListItem
+                    {
+                        Value = x.BATCH_NO!.Trim(),
+                        Text = x.BATCH_NO.Trim()
+                    })
+                    .ToList();
 
+                ViewBag.BatchList = dropdownList;
 
-        // ==========================================
-        // GET: CREATE
-        // ==========================================
+                _logger.LogInformation(
+                    "Batch dropdown loaded successfully. Total: {Count}",
+                    dropdownList.Count);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(
+                    ex,
+                    "Error loading Batch Number dropdown.");
 
-        [HttpGet]
-        public async Task<IActionResult> Create()
-        {
-            await LoadBatchNo();
-
-            return View(new TblFinFabRcvRtn());
+                ViewBag.BatchList = new List<SelectListItem>();
+            }
         }
 
 
         // ==========================================
         // GET: AVAILABLE ROLLS
         // SP: GET_AVAILABLE_ROLLS
-        // PARAMETER: BATCH NO ONLY
+        // PARAMETER: BATCH NO
         // ==========================================
+
+
 
         [HttpGet]
         public async Task<IActionResult> GetAvailableRolls(string batchNo)
         {
+            var stopwatch = System.Diagnostics.Stopwatch.StartNew();
+
             try
             {
                 if (string.IsNullOrWhiteSpace(batchNo))
-                    return BadRequest("Batch No is required.");
+                {
+                    return BadRequest(new
+                    {
+                        message = "Batch No is required."
+                    });
+                }
+
+                batchNo = batchNo.Trim();
+
+                _context.Database.SetCommandTimeout(
+                    TimeSpan.FromSeconds(120));
+
+                // 1. LOAD AVAILABLE ROLLS FROM SP
 
                 var data = await _context.Database
                     .SqlQueryRaw<AvailableRollDto>(
@@ -100,10 +120,71 @@ namespace ReportHub_V2.Controllers
                         batchNo)
                     .ToListAsync();
 
-                return Json(data);
+                // 2. GET EXISTING RETURNED BARCODES
+
+                var existingBarcodes = await _context.TblFinFabRcvRtn
+                    .AsNoTracking()
+                    .Where(x =>
+                        x.BatchNo == batchNo &&
+                        x.BarcodeNo != null)
+                    .Select(x => x.BarcodeNo)
+                    .ToListAsync();
+
+                var existingBarcodeSet = new HashSet<string>(
+                    existingBarcodes
+                        .Where(x => !string.IsNullOrWhiteSpace(x))
+                        .Select(x => x.Trim()),
+                    StringComparer.OrdinalIgnoreCase);
+
+                // 3. FILTER NEW BARCODES
+
+                var filteredData = data
+                    .Where(x =>
+                        !string.IsNullOrWhiteSpace(x.BARCODE_NO) &&
+                        !existingBarcodeSet.Contains(
+                            x.BARCODE_NO.Trim()))
+                    .ToList();
+
+                // 4. COUNTS
+
+                int totalRolls = data
+                    .Where(x => !string.IsNullOrWhiteSpace(x.BARCODE_NO))
+                    .Select(x => x.BARCODE_NO.Trim())
+                    .Distinct(StringComparer.OrdinalIgnoreCase)
+                    .Count();
+
+                int returnedCount = data
+                    .Where(x =>
+                        !string.IsNullOrWhiteSpace(x.BARCODE_NO) &&
+                        existingBarcodeSet.Contains(x.BARCODE_NO.Trim()))
+                    .Select(x => x.BARCODE_NO.Trim())
+                    .Distinct(StringComparer.OrdinalIgnoreCase)
+                    .Count();
+
+                int availableCount = filteredData
+                    .Select(x => x.BARCODE_NO.Trim())
+                    .Distinct(StringComparer.OrdinalIgnoreCase)
+                    .Count();
+
+                stopwatch.Stop();
+
+                // 5. RETURN RESPONSE
+
+                return Json(new
+                {
+                    success = true,
+                    batchNo = batchNo,
+                    totalRolls = totalRolls,
+                    returnedCount = returnedCount,
+                    availableCount = availableCount,
+                    allReturned = totalRolls > 0 && availableCount == 0,
+                    data = filteredData
+                });
             }
             catch (Exception ex)
             {
+                stopwatch.Stop();
+
                 _logger.LogError(
                     ex,
                     "Error loading available rolls for Batch: {BatchNo}",
@@ -111,134 +192,167 @@ namespace ReportHub_V2.Controllers
 
                 return StatusCode(500, new
                 {
+                    success = false,
                     message = "Unable to load available rolls."
                 });
             }
         }
 
 
-        // ==========================================
-        // POST: CREATE
-        // ==========================================
+
+        [HttpGet]
+        public async Task<IActionResult> Create()
+        {
+            await LoadBatchNo();
+
+            return View(new FinishFabricReceiveReturnViewModel());
+        }
 
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Create(
-            TblFinFabRcvRtn finFabRcvRtn)
+            FinishFabricReceiveReturnViewModel model)
         {
             try
             {
-                // Validate Store and Batch
-
-                if (string.IsNullOrWhiteSpace(finFabRcvRtn.StoreName))
+                // 1. VALIDATION
+                if (model.BarcodeNos == null ||
+                    !model.BarcodeNos.Any())
                 {
                     ModelState.AddModelError(
-                        "StoreName",
-                        "Please select Store Name.");
+                        nameof(model.BarcodeNos),
+                        "Please select at least one Barcode.");
                 }
 
-                if (string.IsNullOrWhiteSpace(finFabRcvRtn.BatchNo))
-                {
-                    ModelState.AddModelError(
-                        "BatchNo",
-                        "Please select Batch No.");
-                }
+                var selectedBarcodes = (model.BarcodeNos ?? new List<string>())
+                    .Where(x => !string.IsNullOrWhiteSpace(x))
+                    .Select(x => x.Trim())
+                    .Distinct(StringComparer.OrdinalIgnoreCase)
+                    .ToList();
 
-                if (!finFabRcvRtn.BarcodeNo.HasValue)
+                if (selectedBarcodes.Count == 0)
                 {
                     ModelState.AddModelError(
-                        "BarcodeNo",
-                        "Please select an available roll.");
+                        nameof(model.BarcodeNos),
+                        "Please select at least one valid Barcode.");
                 }
 
                 if (!ModelState.IsValid)
                 {
                     await LoadBatchNo();
-                    return View(finFabRcvRtn);
+                    return View(model);
                 }
 
+                string batchNo = model.BatchNo!.Trim();
+                string storeName = model.StoreName!.Trim();
 
-                // ==================================
-                // VERIFY SELECTED ROLL
-                // ==================================
+                // 2. LOAD AVAILABLE ROLLS
+
+                _context.Database.SetCommandTimeout(
+                    TimeSpan.FromSeconds(120));
 
                 var availableRolls = await _context.Database
                     .SqlQueryRaw<AvailableRollDto>(
                         "EXEC dbo.GET_AVAILABLE_ROLLS @p_batch_no = {0}",
-                        finFabRcvRtn.BatchNo)
+                        batchNo)
                     .ToListAsync();
 
 
-                // Match Batch + Store + Barcode
+                // 3. VERIFY SELECTED BARCODES
+                var recordsToSave = new List<TblFinFabRcvRtn>();
 
-                var selectedRoll = availableRolls.FirstOrDefault(x =>
+                var invalidBarcodes = new List<string>();
 
-                    x.BATCH_NO == finFabRcvRtn.BatchNo &&
-
-                    string.Equals(
-                        x.STORE_NAME?.Trim(),
-                        finFabRcvRtn.StoreName?.Trim(),
-                        StringComparison.OrdinalIgnoreCase) &&
-
-                    x.BARCODE_NO == finFabRcvRtn.BarcodeNo
-
-                );
-
-
-                if (selectedRoll == null)
+                foreach (var barcode in selectedBarcodes)
                 {
-                    ModelState.AddModelError(
-                        "",
-                        "Selected roll is not available for this Store and Batch.");
+                    var roll = availableRolls.FirstOrDefault(x =>
 
-                    await LoadBatchNo();
+                        string.Equals(
+                            x.BATCH_NO?.Trim(),
+                            batchNo,
+                            StringComparison.OrdinalIgnoreCase)
 
-                    return View(finFabRcvRtn);
+                        &&
+
+                        string.Equals(
+                            x.STORE_NAME?.Trim(),
+                            storeName,
+                            StringComparison.OrdinalIgnoreCase)
+
+                        &&
+
+                        string.Equals(
+                            x.BARCODE_NO?.Trim(),
+                            barcode,
+                            StringComparison.OrdinalIgnoreCase)
+                    );
+
+                    if (roll == null)
+                    {
+                        invalidBarcodes.Add(barcode);
+                        continue;
+                    }
+
+                    // =====================================
+                    // 4. CREATE ENTITY RECORD
+                    // =====================================
+
+                    recordsToSave.Add(new TblFinFabRcvRtn
+                    {
+                        BatchNo = roll.BATCH_NO?.Trim(),
+
+                        StoreName = roll.STORE_NAME?.Trim(),
+
+                        CompanyName = roll.COMPANY_NAME,
+
+                        ProdId = roll.PROD_ID,
+
+                        ItemDescription = roll.ITEM_DESCRIPTION,
+
+                        BarcodeNo = roll.BARCODE_NO,
+
+                        AvailableQnty = roll.AVAILABLE_QNTY,
+
+                        CreatedAt = DateTime.Now,
+
+                        CreatedBy = User.Identity?.Name
+                    });
                 }
 
+                // =====================================
+                // 5. CHECK INVALID BARCODE
+                // =====================================
 
-                // ==================================
-                // ASSIGN VERIFIED DATABASE VALUES
-                // ==================================
+                if (invalidBarcodes.Any())
+                {
+                    ModelState.AddModelError(
+                        string.Empty,
+                        "Invalid or unavailable Data: " +
+                        string.Join(", ", invalidBarcodes));
 
-                finFabRcvRtn.BatchNo = selectedRoll.BATCH_NO;
+                    await LoadBatchNo();
+                    return View(model);
+                }
 
-                finFabRcvRtn.StoreName = selectedRoll.STORE_NAME;
+                // =====================================
+                // 6. SAVE MULTIPLE RECORDS
+                // =====================================
 
-                finFabRcvRtn.CompanyName = selectedRoll.COMPANY_NAME;
+                await using var transaction =
+                    await _context.Database.BeginTransactionAsync();
 
-                finFabRcvRtn.ProdId = selectedRoll.PROD_ID;
-
-                finFabRcvRtn.ItemDescription =
-                    selectedRoll.ITEM_DESCRIPTION;
-
-                finFabRcvRtn.BarcodeNo = selectedRoll.BARCODE_NO;
-
-                finFabRcvRtn.AvailableQnty =
-                    selectedRoll.AVAILABLE_QNTY;
-
-
-                // ==================================
-                // AUDIT INFORMATION
-                // ==================================
-
-                finFabRcvRtn.CreatedAt = DateTime.Now;
-
-                finFabRcvRtn.CreatedBy = User.Identity?.Name;
-
-
-                // ==================================
-                // SAVE DATABASE
-                // ==================================
-
-                _context.TblFinFabRcvRtn.Add(finFabRcvRtn);
+                await _context.TblFinFabRcvRtn.AddRangeAsync(recordsToSave);
 
                 await _context.SaveChangesAsync();
 
+                await transaction.CommitAsync();
+
+                // =====================================
+                // 7. SUCCESS
+                // =====================================
 
                 TempData["SuccessMessage"] =
-                    "Fabric Receive Return saved successfully!";
-
+                    $"{recordsToSave.Count} Data saved successfully!";
 
                 return RedirectToAction(
                     nameof(FanishFabricReceiveReturnList));
@@ -247,43 +361,126 @@ namespace ReportHub_V2.Controllers
             {
                 _logger.LogError(
                     ex,
-                    "Error saving Fabric Receive Return.");
+                    "Error saving multiple Fabric Receive Return records.");
 
                 ModelState.AddModelError(
-                    "",
-                    "Unable to save data. Please try again.");
+                    string.Empty,
+                    "Unable to save records. Please try again.");
 
                 await LoadBatchNo();
 
-                return View(finFabRcvRtn);
+                return View(model);
             }
         }
 
 
-        // ==========================================
-        // GET: LIST
-        // KEEP YOUR EXISTING LIST IMPLEMENTATION HERE
-        // ==========================================
+
 
         [HttpGet]
         public async Task<IActionResult> FanishFabricReceiveReturnList(
             int page = 1,
             string searchString = "")
         {
-            // Keep your existing:
-            // 1. User Permission
-            // 2. Menu Permission
-            // 3. Search
-            // 4. Pagination
-            // 5. ViewBag values
+            const int pageSize = 20;
 
-            var data = await _context.TblFinFabRcvRtn
+            if (page < 1)
+                page = 1;
+
+            var userId = User.FindFirst(
+                System.Security.Claims.ClaimTypes.NameIdentifier)?.Value;
+
+            // =====================================
+            // MENU & PERMISSIONS
+            // =====================================
+
+            var menuId = await _context.TblMenu
+                .Where(x => x.MenuName == "Finish Fabric Receive Return")
+                .Select(x => x.MenuId)
+                .FirstOrDefaultAsync();
+
+            var userPermissions = await (
+                from up in _context.TblUserPermission
+                join pa in _context.TblPermissionAction
+                    on up.ActionId equals pa.ActionId
+                where up.UserId == userId
+                      && up.MenuId == menuId
+                      && up.IsAllowed
+                select pa.ActionName
+            ).ToListAsync();
+
+            ViewBag.CanView = userPermissions.Contains("View");
+            ViewBag.CanCreate = userPermissions.Contains("Create");
+            ViewBag.CanEdit = userPermissions.Contains("Edit");
+            ViewBag.CanDelete = userPermissions.Contains("Delete");
+
+            // =====================================
+            // BASE QUERY
+            // =====================================
+
+            var query = _context.TblFinFabRcvRtn
                 .AsNoTracking()
+                .AsQueryable();
+
+            // =====================================
+            // SEARCH
+            // =====================================
+
+            if (!string.IsNullOrWhiteSpace(searchString))
+            {
+                searchString = searchString.Trim();
+
+                query = query.Where(x =>
+                    (x.BatchNo != null &&
+                     x.BatchNo.Contains(searchString))
+                    ||
+                    (x.BarcodeNo != null &&
+                     x.BarcodeNo.Contains(searchString))
+                    ||
+                    (x.CompanyName != null &&
+                     x.CompanyName.Contains(searchString))
+                    ||
+                    (x.StoreName != null &&
+                     x.StoreName.Contains(searchString))
+                    ||
+                    (x.ItemDescription != null &&
+                     x.ItemDescription.Contains(searchString))
+                );
+            }
+
+            // =====================================
+            // TOTAL RECORDS
+            // =====================================
+
+            var totalRecords = await query.CountAsync();
+
+            var totalPages = (int)Math.Ceiling(
+                totalRecords / (double)pageSize);
+
+            if (totalPages > 0 && page > totalPages)
+                page = totalPages;
+
+            // =====================================
+            // PAGINATION
+            // =====================================
+
+            var records = await query
                 .OrderByDescending(x => x.Ffrrid)
+                .Skip((page - 1) * pageSize)
+                .Take(pageSize)
                 .ToListAsync();
 
-            return View(data);
+            // =====================================
+            // VIEWBAG
+            // =====================================
+
+            ViewBag.CurrentPage = page;
+            ViewBag.TotalPages = totalPages;
+            ViewBag.totalReadings = totalRecords;
+            ViewBag.SearchString = searchString;
+
+            return View(records);
         }
+
 
     }
 }

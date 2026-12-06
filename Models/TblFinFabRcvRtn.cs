@@ -13,11 +13,11 @@ public partial class TblFinFabRcvRtn
 
     public string? StoreName { get; set; }
 
-    public int? ProdId { get; set; }
+    public decimal? ProdId { get; set; }
 
     public string? ItemDescription { get; set; }
 
-    public int? BarcodeNo { get; set; }
+    public string? BarcodeNo { get; set; }
 
     public double? AvailableQnty { get; set; }
 
