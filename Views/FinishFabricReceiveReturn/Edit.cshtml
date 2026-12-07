@@ -1,5 +1,681 @@
-﻿@*
-    For more information on enabling MVC for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
-*@
+﻿@model ReportHub_V2.ViewModels.FinishFabricReceiveReturnViewModel
+
+@using Microsoft.AspNetCore.Mvc.Rendering
+
 @{
+    ViewData["Title"] = "Edit Fabric Receive Return";
+
+    var batches = ViewBag.BatchList as IEnumerable<SelectListItem>
+        ?? Enumerable.Empty<SelectListItem>();
+
+    // Barcodes previously saved for this record (used to pre-check rows)
+    var selectedBarcodes = Model.BarcodeNos ?? new List<string>();
+}
+
+<link href="~/css/finfabrcvrtn.css" rel="stylesheet" />
+
+<div class="container-fluid mt-3">
+
+    <div class="card shadow-sm">
+
+        <div class="card-header bg-warning text-dark">
+            <h5 class="mb-0">
+                Finish Fabric Receive Return - Edit Entry
+            </h5>
+        </div>
+
+        <div class="card-body">
+
+            <form asp-controller="FinishFabricReceiveReturn"
+                  asp-action="Edit"
+                  method="post"
+                  id="receiveReturnForm">
+
+                @Html.AntiForgeryToken()
+
+                @* Hidden primary key *@
+                <input type="hidden" asp-for="Frrid" />
+
+                <div asp-validation-summary="ModelOnly"
+                     class="text-danger mb-3">
+                </div>
+
+                <!-- STORE AND BATCH (read-only on edit) -->
+
+                <div class="row">
+
+                    <div class="col-md-3 mb-2">
+
+                        <label asp-for="StoreName"
+                               class="form-label">
+                            Store Name
+                            <span class="text-danger">*</span>
+                        </label>
+
+                        <select asp-for="StoreName"
+                                class="form-select"
+                                id="StoreName"
+                                disabled>
+
+                            <option value="">-- Select Store --</option>
+
+                            <option value="CCL-02 [Finish Fabric Store] - Garments">
+                                CCL-02 [Finish Fabric Store] - Garments
+                            </option>
+
+                            <option value="TKL [Finish Fabric Store] - Garments">
+                                TKL [Finish Fabric Store] - Garments
+                            </option>
+
+                            <option value="Clothing [Finish Fabric Store] - Garments">
+                                Clothing [Finish Fabric Store] - Garments
+                            </option>
+
+                            <option value="CCL [Finish Fabric Store] - Garments">
+                                CCL [Finish Fabric Store] - Garments
+                            </option>
+
+                            <option value="CCL [Sample- Finish Fabric Store]">
+                                CCL [Sample- Finish Fabric Store]
+                            </option>
+
+                            <option value="CCL-02 [Sample- Finish Fabric Store]">
+                                CCL-02 [Sample- Finish Fabric Store]
+                            </option>
+
+                            <option value="Clothing [Sample- Finish Fabric Store]">
+                                Clothing [Sample- Finish Fabric Store]
+                            </option>
+
+                            <option value="TKL [Sample- Finish Fabric Store]">
+                                TKL [Sample- Finish Fabric Store]
+                            </option>
+
+                            <option value="CCL [Finish Fabric Store]-Seamless">
+                                CCL [Finish Fabric Store]-Seamless
+                            </option>
+
+                        </select>
+
+                        @* Disabled selects are not posted; post the value via hidden *@
+                        <input type="hidden" name="StoreName" id="StoreNameHidden" value="@Model.StoreName" />
+
+                        <span asp-validation-for="StoreName"
+                              class="text-danger"></span>
+
+                    </div>
+
+
+                    <div class="col-md-3 mb-2">
+
+                        <label asp-for="BatchNo"
+                               class="form-label">
+                            Batch No
+                            <span class="text-danger">*</span>
+                        </label>
+
+                        <select asp-for="BatchNo"
+                                asp-items="batches"
+                                class="form-select"
+                                id="BatchNo"
+                                disabled>
+
+                            <option value="">
+                                -- Search or Select Batch No --
+                            </option>
+
+                        </select>
+
+                        <input type="hidden" name="BatchNo" id="BatchNoHidden" value="@Model.BatchNo" />
+
+                        <span asp-validation-for="BatchNo"
+                              class="text-danger"></span>
+
+                    </div>
+
+                </div>
+
+                <hr />
+
+                <div class="d-flex justify-content-between align-items-center mb-2">
+
+                    <h6 class="mb-0">
+                        <strong> Available Rolls </strong>
+                    </h6>
+
+                    <span class="badge bg-primary"
+                          id="selectedCount">
+                        Selected: 0
+                    </span>
+
+                </div>
+
+                <div class="roll-wrapper">
+
+                    <!-- COLUMN HEADER -->
+
+                    <div class="roll-header">
+
+                        <div>
+                            <input type="checkbox"
+                                   id="selectAllRolls"
+                                   class="form-check-input" />
+                        </div>
+
+                        <div>Batch No</div>
+
+                        <div>Company Name</div>
+
+                        <div>Barcode No</div>
+
+                        <div>Available Qty</div>
+
+                        <div>Item Description</div>
+
+                    </div>
+
+
+                    <!-- ROLL DATA -->
+
+                    <div id="rollDataContainer">
+
+                        <div class="text-center text-muted p-3">
+                            Loading available rolls...
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <div class="d-flex justify-content-end gap-2 pt-2">
+
+                    <a asp-controller="FinishFabricReceiveReturn"
+                       asp-action="FanishFabricReceiveReturnList"
+                       class="btn btn-secondary">
+
+                        Back
+
+                    </a>
+
+                    <button type="submit"
+                            class="btn btn-warning"
+                            id="saveBtn"
+                            disabled>
+
+                        <i class="fa fa-save"></i>
+                        Update
+
+                    </button>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+@section Scripts {
+
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+
+    <script>
+
+        $(document).ready(function () {
+
+            let availableRollRequest = null;
+
+            // Barcodes that were already saved for this record
+            // (used to re-check rows when the grid loads)
+            let previouslySelectedBarcodes = @Html.Raw(
+                            System.Text.Json.JsonSerializer.Serialize(selectedBarcodes)
+                    );
+
+        // =====================================
+        // SELECT2 (batch is disabled but still styled)
+        // =====================================
+
+            $("#BatchNo").select2({
+                placeholder: "-- Search or Select Batch No --",
+                allowClear: true,
+                width: "100%",
+                minimumResultsForSearch: 0,
+                disabled: true
+            });
+
+            // Keep StoreName value synced in case user inspects DOM
+            $("#StoreNameHidden").val($("#StoreName").val());
+            $("#BatchNoHidden").val($("#BatchNo").val());
+
+
+            // =====================================
+            // RESET ROLL CONTAINER
+            // =====================================
+
+            function resetRollContainer(message) {
+
+                $("#rollDataContainer").html(`
+                    <div class="text-center text-muted p-3">
+                        ${message}
+                    </div>
+                `);
+
+                $("#selectAllRolls").prop("checked", false);
+
+                updateSelectedCount();
+
+            }
+
+
+            // =====================================
+            // CANCEL PREVIOUS REQUEST
+            // =====================================
+
+            function cancelPreviousRequest() {
+
+                if (availableRollRequest) {
+
+                    availableRollRequest.abort();
+
+                    availableRollRequest = null;
+
+                }
+
+            }
+
+
+            // =====================================
+            // UPDATE SELECTED COUNT
+            // =====================================
+
+            function updateSelectedCount() {
+
+                let total = $(".roll-checkbox").length;
+
+                let selected = $(".roll-checkbox:checked").length;
+
+                $("#selectedCount").text(
+                    "Selected: " + selected + " / " + total
+                );
+
+                $("#saveBtn").prop(
+                    "disabled",
+                    selected === 0
+                );
+
+                $("#selectAllRolls").prop(
+                    "checked",
+                    total > 0 && total === selected
+                );
+
+                $("#selectAllRolls").prop(
+                    "indeterminate",
+                    selected > 0 && selected < total
+                );
+
+            }
+
+
+            // =====================================
+            // LOAD ROLLS (called on page load for edit)
+            // =====================================
+
+            function loadAvailableRolls() {
+
+                let batchNo = $("#BatchNoHidden").val();
+                let selectedStore = $("#StoreNameHidden").val();
+
+                cancelPreviousRequest();
+
+                if (!batchNo || !selectedStore) {
+
+                    resetRollContainer(
+                        "Please select Store and Batch No"
+                    );
+
+                    return;
+
+                }
+
+                resetRollContainer("Loading available rolls...");
+
+
+                availableRollRequest = $.ajax({
+
+                    url: '@Url.Action("GetAvailableRolls", "FinishFabricReceiveReturn")',
+
+                    type: "GET",
+
+                    dataType: "json",
+
+                    timeout: 130000,
+
+                    data: {
+                        batchNo: batchNo,
+                        // Pass current record id so its own barcodes
+                        // are not filtered out as "already returned"
+                        receiveReturnId: $("#Id").val()
+                    },
+
+                    success: function (response) {
+
+                        console.log("Available Rolls Response:", response);
+
+                        $("#rollDataContainer").empty();
+
+                        if (!response || !response.success) {
+
+                            Swal.fire({
+                                icon: "error",
+                                title: "Error!",
+                                text: response?.message || "Unable to load rolls."
+                            });
+
+                            return;
+                        }
+
+                        let totalRolls = response.totalRolls;
+                        let returnedCount = response.returnedCount;
+                        let availableCount = response.availableCount;
+
+                        // ALL BARCODE ALREADY RETURNED (excluding this record)
+                        if (response.allReturned) {
+
+                            resetRollContainer(
+                                "All rolls have already been returned."
+                            );
+
+                            Swal.fire({
+                                icon: "info",
+                                title: "All Rolls Returned!",
+                                html: `
+                                    <div class="text-center">
+                                        <h5>Batch No: ${response.batchNo}</h5>
+                                        <hr>
+                                        <h4 class="text-danger">
+                                            ${returnedCount} / ${totalRolls}
+                                        </h4>
+                                        <p>All barcodes have already been returned.</p>
+                                    </div>
+                                `,
+                                confirmButtonText: "OK"
+                            });
+
+                            return;
+                        }
+
+                        // SOME BARCODE ALREADY RETURNED
+                        if (returnedCount > 0) {
+
+                            Swal.fire({
+                                icon: "warning",
+                                title: "Previously Returned!",
+                                html: `
+                                    <div class="text-center">
+
+                                        <h5>Batch No: ${response.batchNo}</h5>
+
+                                        <hr>
+
+                                        <p>
+                                            Total Rolls:
+                                            <strong>${totalRolls}</strong>
+                                        </p>
+
+                                        <p class="text-danger">
+                                            Already Returned:
+                                            <strong>${returnedCount}</strong>
+                                        </p>
+
+                                        <p class="text-success">
+                                            Available Rolls:
+                                            <strong>${availableCount}</strong>
+                                        </p>
+
+                                        <hr>
+
+                                        <p>Already returned barcodes will not be displayed.</p>
+
+                                    </div>
+                                `,
+                                confirmButtonText: "Continue"
+                            });
+
+                        }
+
+                        // NO AVAILABLE ROLLS
+                        if (!response.data || response.data.length === 0) {
+
+                            resetRollContainer("No available rolls found!");
+
+                            return;
+                        }
+
+                        // FILTER BY STORE
+                        let filteredData = response.data.filter(function (item) {
+
+                            return (item.storE_NAME || "")
+                                .trim()
+                                .toLowerCase() === selectedStore.trim().toLowerCase();
+
+                        });
+
+                        if (filteredData.length === 0) {
+
+                            resetRollContainer(
+                                "No available rolls found for selected Store!"
+                            );
+
+                            return;
+                        }
+
+                        // DISPLAY AVAILABLE ROLLS
+                        $("#rollDataContainer").empty();
+
+                        $.each(filteredData, function (index, item) {
+
+                            let row = $("<div>", {
+                                class: "roll-data"
+                            });
+
+                            let isChecked =
+                                previouslySelectedBarcodes.indexOf(item.barcodE_NO) !== -1;
+
+                            let checkbox = $("<input>", {
+                                type: "checkbox",
+                                class: "form-check-input roll-checkbox",
+                                checked: isChecked
+                            });
+
+                            checkbox.data("roll", item);
+
+                            row.append($("<div>").append(checkbox));
+
+                            function addField(value) {
+
+                                row.append(
+                                    $("<div>").append(
+                                        $("<input>", {
+                                            type: "text",
+                                            class: "form-control form-control-sm",
+                                            readonly: true,
+                                            value: value ?? "",
+                                            title: value ?? ""
+                                        })
+                                    )
+                                );
+                            }
+
+                            addField(item.batcH_NO);
+                            addField(item.companY_NAME);
+                            addField(item.barcodE_NO);
+                            addField(item.availablE_QNTY);
+                            addField(item.iteM_DESCRIPTION);
+
+                            $("#rollDataContainer").append(row);
+
+                        });
+
+                        // Build hidden inputs from pre-checked rows
+                        updateSelectedBarcodes();
+
+                        // Refresh header state (indeterminate / all checked)
+                        updateSelectedCount();
+
+                        console.log("Available Rolls:", filteredData.length);
+
+                    },
+
+                    error: function (xhr, status, error) {
+
+                        if (status === "abort") return;
+
+                        console.error(
+                            "Roll Loading Error:",
+                            xhr.responseText
+                        );
+
+                        resetRollContainer(
+                            status === "timeout"
+                                ? "Request timed out. Please try again."
+                                : "Failed to load available rolls."
+                        );
+
+                    },
+
+                    complete: function () {
+
+                        availableRollRequest = null;
+
+                    }
+
+                });
+
+            }
+
+
+            // =====================================
+            // INITIAL LOAD FOR EDIT
+            // =====================================
+
+            loadAvailableRolls();
+
+
+            // =====================================
+            // SELECT ALL CHECKBOX
+            // =====================================
+
+            $(document).on("change", "#selectAllRolls", function () {
+
+                let checked = $(this).is(":checked");
+
+                $(".roll-checkbox").prop("checked", checked);
+
+                updateSelectedCount();
+                updateSelectedBarcodes();
+
+            });
+
+
+            // =====================================
+            // INDIVIDUAL CHECKBOX
+            // =====================================
+
+            $(document).on("change", ".roll-checkbox", function () {
+
+                updateSelectedCount();
+                updateSelectedBarcodes();
+
+            });
+
+
+            // =====================================
+            // UPDATE HIDDEN BARCODE INPUTS
+            // =====================================
+
+            function updateSelectedBarcodes() {
+
+                // Remove previous hidden inputs
+                $(".barcode-hidden-input").remove();
+
+                // Collect all selected Barcodes
+                $(".roll-checkbox:checked").each(function () {
+
+                    let item = $(this).data("roll");
+
+                    if (item && item.barcodE_NO) {
+
+                        $("<input>", {
+                            type: "hidden",
+                            name: "BarcodeNos",
+                            value: item.barcodE_NO,
+                            class: "barcode-hidden-input"
+                        }).appendTo("#receiveReturnForm");
+
+                    }
+
+                });
+
+                console.log(
+                    "Selected Barcodes:",
+                    $("input[name='BarcodeNos']").map(function () {
+                        return this.value;
+                    }).get()
+                );
+
+                $("#saveBtn").prop(
+                    "disabled",
+                    $(".barcode-hidden-input").length === 0
+                );
+            }
+
+
+            // =====================================
+            // FORM SUBMIT VALIDATION
+            // =====================================
+
+            $("#receiveReturnForm").on("submit", function (e) {
+
+                // Ensure the hidden barcode list is up to date
+                updateSelectedBarcodes();
+
+                let store = $("#StoreNameHidden").val();
+                let batch = $("#BatchNoHidden").val();
+                let selected = $(".roll-checkbox:checked").length;
+
+                if (!store) {
+                    e.preventDefault();
+                    alert("Store Name is missing.");
+                    return false;
+                }
+
+                if (!batch) {
+                    e.preventDefault();
+                    alert("Batch No is missing.");
+                    return false;
+                }
+
+                if (selected === 0) {
+                    e.preventDefault();
+                    alert("Please select at least one Barcode.");
+                    return false;
+                }
+
+                console.log("Total Barcode Sending:", selected);
+
+                $("#saveBtn")
+                    .prop("disabled", true)
+                    .html('<i class="fa fa-spinner fa-spin"></i> Updating...');
+
+                return true;
+            });
+
+        });
+
+    </script>
 }

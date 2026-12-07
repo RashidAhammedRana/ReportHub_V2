@@ -7,6 +7,7 @@ namespace ReportHub_V2.ViewModels
     {
         [Required(ErrorMessage = "Please select Store Name.")]
         public string? StoreName { get; set; }
+        public int? Frrid { get; set; }
 
         [Required(ErrorMessage = "Please select Batch No.")]
         public string? BatchNo { get; set; }

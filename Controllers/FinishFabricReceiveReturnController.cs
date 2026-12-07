@@ -481,6 +481,268 @@ namespace ReportHub_V2.Controllers
             return View(records);
         }
 
+        //Righ now Edit not needed
+
+        //[HttpGet]
+        //public async Task<IActionResult> Edit(int id)
+        //{
+        //    await LoadBatchNo();
+
+        //    var data = await _context.TblFinFabRcvRtn
+        //        .FirstOrDefaultAsync(x => x.Ffrrid == id);
+
+        //    if (data == null)
+        //    {
+        //        return NotFound();
+        //    }
+
+        //    var model = new FinishFabricReceiveReturnViewModel
+        //    {
+        //        Frrid = data.Ffrrid,
+        //        BatchNo = data.BatchNo,
+        //        StoreName = data.StoreName,
+        //        BarcodeNos = new List<string>
+        //{
+        //    data.BarcodeNo!
+        //}
+        //    };
+
+        //    return View(model);
+        //}
+        //[HttpPost]
+        //[ValidateAntiForgeryToken]
+        //public async Task<IActionResult> Edit(int id,FinishFabricReceiveReturnViewModel model)
+        //{
+        //    try
+        //    {
+        //        // 1. VALIDATION
+
+        //        if (model.BarcodeNos == null ||
+        //            !model.BarcodeNos.Any())
+        //        {
+        //            ModelState.AddModelError(
+        //                nameof(model.BarcodeNos),
+        //                "Please select at least one Barcode.");
+        //        }
+
+        //        var selectedBarcodes = (model.BarcodeNos ?? new List<string>())
+        //            .Where(x => !string.IsNullOrWhiteSpace(x))
+        //            .Select(x => x.Trim())
+        //            .Distinct(StringComparer.OrdinalIgnoreCase)
+        //            .ToList();
+
+        //        if (selectedBarcodes.Count == 0)
+        //        {
+        //            ModelState.AddModelError(
+        //                nameof(model.BarcodeNos),
+        //                "Please select at least one valid Barcode.");
+        //        }
+
+        //        if (!ModelState.IsValid)
+        //        {
+        //            await LoadBatchNo();
+        //            return View(model);
+        //        }
+
+        //        // 2. LOAD EXISTING RECORD
+
+        //        var existingData = await _context.TblFinFabRcvRtn
+        //            .FirstOrDefaultAsync(x => x.Ffrrid == id);
+
+        //        if (existingData == null)
+        //        {
+        //            return NotFound();
+        //        }
+
+        //        string batchNo = model.BatchNo!.Trim();
+        //        string storeName = model.StoreName!.Trim();
+
+        //        // 3. LOAD AVAILABLE ROLLS
+
+        //        _context.Database.SetCommandTimeout(
+        //            TimeSpan.FromSeconds(120));
+
+        //        var availableRolls = await _context.Database
+        //            .SqlQueryRaw<AvailableRollDto>(
+        //                "EXEC dbo.GET_AVAILABLE_ROLLS @p_batch_no = {0}",
+        //                batchNo)
+        //            .ToListAsync();
+
+        //        // 4. VERIFY SELECTED BARCODE
+
+        //        var recordsToUpdate = new List<TblFinFabRcvRtn>();
+
+        //        var invalidBarcodes = new List<string>();
+
+        //        foreach (var barcode in selectedBarcodes)
+        //        {
+        //            var roll = availableRolls.FirstOrDefault(x =>
+
+        //                string.Equals(
+        //                    x.BATCH_NO?.Trim(),
+        //                    batchNo,
+        //                    StringComparison.OrdinalIgnoreCase)
+
+        //                &&
+
+        //                string.Equals(
+        //                    x.STORE_NAME?.Trim(),
+        //                    storeName,
+        //                    StringComparison.OrdinalIgnoreCase)
+
+        //                &&
+
+        //                string.Equals(
+        //                    x.BARCODE_NO?.Trim(),
+        //                    barcode,
+        //                    StringComparison.OrdinalIgnoreCase)
+        //            );
+
+        //            if (roll == null)
+        //            {
+        //                invalidBarcodes.Add(barcode);
+        //                continue;
+        //            }
+
+        //            recordsToUpdate.Add(new TblFinFabRcvRtn
+        //            {
+        //                BatchNo = roll.BATCH_NO?.Trim(),
+
+        //                StoreName = roll.STORE_NAME?.Trim(),
+
+        //                CompanyName = roll.COMPANY_NAME,
+
+        //                ProdId = roll.PROD_ID,
+
+        //                ItemDescription = roll.ITEM_DESCRIPTION,
+
+        //                BarcodeNo = roll.BARCODE_NO,
+
+        //                AvailableQnty = roll.AVAILABLE_QNTY,
+
+        //                CreatedAt = existingData.CreatedAt,
+
+        //                CreatedBy = existingData.CreatedBy
+        //            });
+        //        }
+
+        //        // 5. CHECK INVALID BARCODE
+
+        //        if (invalidBarcodes.Any())
+        //        {
+        //            ModelState.AddModelError(
+        //                string.Empty,
+        //                "Invalid or unavailable Data: " +
+        //                string.Join(", ", invalidBarcodes));
+
+        //            await LoadBatchNo();
+
+        //            return View(model);
+        //        }
+
+        //        // 6. UPDATE RECORDS
+
+        //        await using var transaction =
+        //            await _context.Database.BeginTransactionAsync();
+
+        //        // First record updates existing ID
+        //        var firstRecord = recordsToUpdate.First();
+
+        //        existingData.BatchNo = firstRecord.BatchNo;
+        //        existingData.StoreName = firstRecord.StoreName;
+        //        existingData.CompanyName = firstRecord.CompanyName;
+        //        existingData.ProdId = firstRecord.ProdId;
+        //        existingData.ItemDescription = firstRecord.ItemDescription;
+        //        existingData.BarcodeNo = firstRecord.BarcodeNo;
+        //        existingData.AvailableQnty = firstRecord.AvailableQnty;
+
+        //        // Update information
+        //        existingData.UpdatedAt = DateTime.Now;
+        //        existingData.UpdatedBy = User.Identity?.Name;
+
+        //        // If multiple barcodes selected, insert remaining records
+        //        if (recordsToUpdate.Count > 1)
+        //        {
+        //            var additionalRecords = recordsToUpdate
+        //                .Skip(1)
+        //                .Select(x => new TblFinFabRcvRtn
+        //                {
+        //                    BatchNo = x.BatchNo,
+        //                    StoreName = x.StoreName,
+        //                    CompanyName = x.CompanyName,
+        //                    ProdId = x.ProdId,
+        //                    ItemDescription = x.ItemDescription,
+        //                    BarcodeNo = x.BarcodeNo,
+        //                    AvailableQnty = x.AvailableQnty,
+        //                    CreatedAt = DateTime.Now,
+        //                    CreatedBy = User.Identity?.Name
+        //                })
+        //                .ToList();
+
+        //            await _context.TblFinFabRcvRtn
+        //                .AddRangeAsync(additionalRecords);
+        //        }
+
+        //        await _context.SaveChangesAsync();
+
+        //        await transaction.CommitAsync();
+
+        //        // 7. SUCCESS
+
+        //        TempData["SuccessMessage"] =
+        //            $"{recordsToUpdate.Count} Data updated successfully!";
+
+        //        return RedirectToAction(
+        //            nameof(FanishFabricReceiveReturnList));
+        //    }
+        //    catch (Exception ex)
+        //    {
+        //        _logger.LogError(
+        //            ex,
+        //            "Error updating Fabric Receive Return records.");
+
+        //        ModelState.AddModelError(
+        //            string.Empty,
+        //            "Unable to update records. Please try again.");
+
+        //        await LoadBatchNo();
+
+        //        return View(model);
+        //    }
+        //}
+
+
+        [HttpGet]
+        public async Task<IActionResult> Delete(int id)
+        {
+            var data = await _context.TblFinFabRcvRtn.FindAsync(id);
+
+            if (data == null)
+                return NotFound();
+
+            return View(data);
+        }
+
+        [HttpPost, ActionName("Delete")]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> DeleteConfirmed(int id)
+        {
+            var data = await _context.TblFinFabRcvRtn
+                .FirstOrDefaultAsync(x => x.Ffrrid == id);
+
+            if (data == null)
+            {
+                TempData["ErrorMessage"] = "Readings not found.";
+                return RedirectToAction(nameof(FanishFabricReceiveReturnList));
+            }
+
+            _context.TblFinFabRcvRtn.Remove(data);
+            await _context.SaveChangesAsync();
+
+            TempData["SuccessMessage"] = "Readings deleted successfully.";
+
+            return RedirectToAction(nameof(FanishFabricReceiveReturnList));
+        }
 
     }
 }
