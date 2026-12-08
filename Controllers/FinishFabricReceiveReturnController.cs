@@ -300,21 +300,14 @@ namespace ReportHub_V2.Controllers
                     recordsToSave.Add(new TblFinFabRcvRtn
                     {
                         BatchNo = roll.BATCH_NO?.Trim(),
-
                         StoreName = roll.STORE_NAME?.Trim(),
-
                         CompanyName = roll.COMPANY_NAME,
-
                         ProdId = roll.PROD_ID,
-
                         ItemDescription = roll.ITEM_DESCRIPTION,
-
                         BarcodeNo = roll.BARCODE_NO,
-
                         AvailableQnty = roll.AVAILABLE_QNTY,
-
+                        RrType = "Return",
                         CreatedAt = DateTime.Now,
-
                         CreatedBy = User.Identity?.Name
                     });
                 }
@@ -419,6 +412,7 @@ namespace ReportHub_V2.Controllers
 
             var query = _context.TblFinFabRcvRtn
                 .AsNoTracking()
+                .Where(x => x.RrType == "Return")
                 .AsQueryable();
 
             // =====================================
@@ -713,35 +707,48 @@ namespace ReportHub_V2.Controllers
 
 
         [HttpGet]
-        public async Task<IActionResult> Delete(int id)
+        public async Task<IActionResult> Delete(int id, string rrType)
         {
-            var data = await _context.TblFinFabRcvRtn.FindAsync(id);
+            var data = await _context.TblFinFabRcvRtn
+                .FirstOrDefaultAsync(x =>
+                    x.Ffrrid == id &&
+                    x.RrType == rrType);
 
             if (data == null)
                 return NotFound();
 
+            ViewBag.RrType = rrType;
+
             return View(data);
         }
 
+
         [HttpPost, ActionName("Delete")]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> DeleteConfirmed(int id)
+        public async Task<IActionResult> DeleteConfirmed(int id, string rrType)
         {
             var data = await _context.TblFinFabRcvRtn
-                .FirstOrDefaultAsync(x => x.Ffrrid == id);
+                .FirstOrDefaultAsync(x =>
+                    x.Ffrrid == id &&
+                    x.RrType == rrType);
 
             if (data == null)
             {
-                TempData["ErrorMessage"] = "Readings not found.";
-                return RedirectToAction(nameof(FanishFabricReceiveReturnList));
+                TempData["ErrorMessage"] = "Record not found.";
+                return RedirectToAction(nameof(FanishFabricReceiveReturnList),
+                    new { rrType });
             }
 
             _context.TblFinFabRcvRtn.Remove(data);
+
             await _context.SaveChangesAsync();
 
-            TempData["SuccessMessage"] = "Readings deleted successfully.";
+            TempData["SuccessMessage"] = "Record deleted successfully.";
 
-            return RedirectToAction(nameof(FanishFabricReceiveReturnList));
+            return RedirectToAction(
+                nameof(FanishFabricReceiveReturnList),
+                new { rrType }
+            );
         }
 
     }

@@ -18,6 +18,7 @@ public partial class TblFinFabRcvRtn
     public string? ItemDescription { get; set; }
 
     public string? BarcodeNo { get; set; }
+    public string? RrType { get; set; }
 
     public double? AvailableQnty { get; set; }
 

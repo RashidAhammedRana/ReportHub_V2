@@ -152,35 +152,19 @@ namespace ReportHub_V2.Data
                 entity.HasKey(e => e.Ffrrid);
 
                 entity.ToTable("TBL_FIN_FAB_RCV_RTN");
-
                 entity.Property(e => e.Ffrrid).HasColumnName("FFRRID");
                 entity.Property(e => e.AvailableQnty).HasColumnName("AVAILABLE_QNTY");
                 entity.Property(e => e.BarcodeNo).HasMaxLength(50).HasColumnName("BARCODE_NO");
-                entity.Property(e => e.BatchNo)
-                    .HasMaxLength(50)
-                    .HasColumnName("BATCH_NO");
-                entity.Property(e => e.CompanyName)
-                    .HasMaxLength(50)
-                    .HasColumnName("COMPANY_NAME");
-                entity.Property(e => e.CreatedAt)
-                    .HasColumnType("datetime")
-                    .HasColumnName("CREATED_AT");
-                entity.Property(e => e.CreatedBy)
-                    .HasMaxLength(50)
-                    .HasColumnName("CREATED_BY");
-                entity.Property(e => e.ItemDescription)
-                    .HasMaxLength(150)
-                    .HasColumnName("ITEM_DESCRIPTION");
+                entity.Property(e => e.BatchNo).HasMaxLength(50).HasColumnName("BATCH_NO");
+                entity.Property(e => e.CompanyName).HasMaxLength(50).HasColumnName("COMPANY_NAME");
+                entity.Property(e => e.CreatedAt).HasColumnType("datetime").HasColumnName("CREATED_AT");
+                entity.Property(e => e.CreatedBy).HasMaxLength(50).HasColumnName("CREATED_BY");
+                entity.Property(e => e.ItemDescription).HasMaxLength(150).HasColumnName("ITEM_DESCRIPTION");
                 entity.Property(e => e.ProdId).HasColumnName("PROD_ID");
-                entity.Property(e => e.StoreName)
-                    .HasMaxLength(50)
-                    .HasColumnName("STORE_NAME");
-                entity.Property(e => e.UpdatedAt)
-                    .HasColumnType("datetime")
-                    .HasColumnName("UPDATED_AT");
-                entity.Property(e => e.UpdatedBy)
-                    .HasMaxLength(50)
-                    .HasColumnName("UPDATED_BY");
+                entity.Property(e => e.StoreName).HasMaxLength(50).HasColumnName("STORE_NAME");
+                entity.Property(e => e.RrType).HasMaxLength(50).HasColumnName("RR_TYPE");
+                entity.Property(e => e.UpdatedAt).HasColumnType("datetime").HasColumnName("UPDATED_AT");
+                entity.Property(e => e.UpdatedBy).HasMaxLength(50).HasColumnName("UPDATED_BY");
             });
 
             OnModelCreatingPartial(modelBuilder);

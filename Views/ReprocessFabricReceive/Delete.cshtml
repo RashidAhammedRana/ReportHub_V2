@@ -1,0 +1,83 @@
+﻿@model ReportHub_V2.Models.TblFinFabRcvRtn
+
+@{
+    ViewData["Title"] = "Delete Reading";
+    string rrType = ViewBag.RrType ?? Model.RrType ?? "Receive";
+}
+
+<link href="~/css/delete-responsive.css" rel="stylesheet" />
+
+<div class="delete-page">
+
+    <div class="delete-wrapper">
+
+        <div class="card shadow border-danger delete-card">
+
+            <!-- HEADER -->
+            <div class="card-header bg-danger text-white">
+                <h5 class="mb-0">
+                    Delete Confirmation
+                </h5>
+            </div>
+
+            <!-- BODY -->
+            <div class="card-body">
+
+                <!-- WARNING -->
+                <div class="delete-warning">
+
+                    <i class="bi bi-exclamation-triangle-fill text-danger warning-icon"></i>
+
+                    <h5 class="text-danger">
+                        Are you sure you want to delete this record?
+                    </h5>
+
+                    <p class="text-muted">
+                        Batch No: <strong>@Model.BatchNo</strong>
+                        <br />
+                        Barcode No: <strong>@Model.BarcodeNo</strong>
+                        <br />
+                        Type: <strong>@rrType</strong>
+                    </p>
+
+                </div>
+
+                <!-- FORM -->
+                <form asp-action="Delete" method="post">
+
+                    @Html.AntiForgeryToken()
+
+                    <input type="hidden" asp-for="Ffrrid" />
+
+                    <input type="hidden" name="rrType" value="@rrType" />
+
+                    <!-- ACTION BUTTONS -->
+                    <div class="delete-actions">
+
+                        <!-- NO -->
+                        <a asp-controller="ReprocessFabricReceive" asp-action="ReprocessFabricReceiveList" asp-route-rrType="@rrType"
+                           class="btn btn-secondary delete-no-btn">
+
+                            No
+
+                        </a>
+
+                        <!-- YES -->
+                        <button type="submit"
+                                class="btn btn-danger delete-yes-btn">
+
+                            Yes, Delete
+
+                        </button>
+
+                    </div>
+
+                </form>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>

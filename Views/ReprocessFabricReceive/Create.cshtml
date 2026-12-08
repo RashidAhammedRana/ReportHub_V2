@@ -1,0 +1,783 @@
+﻿@model ReportHub_V2.ViewModels.FinishFabricReceiveReturnViewModel
+
+@using Microsoft.AspNetCore.Mvc.Rendering
+
+@{
+    ViewData["Title"] = "Reprocess Fabric Receive";
+
+    var batches = ViewBag.BatchList as IEnumerable<SelectListItem>
+        ?? Enumerable.Empty<SelectListItem>();
+}
+
+<link href="~/css/finfabrcvrtn.css" rel="stylesheet" />
+
+<div class="container-fluid mt-3">
+
+    <div class="card shadow-sm">
+
+        <div class="card-header bg-primary text-white">
+            <h5 class="mb-0">Reprocess Fabric Receive Entry</h5>
+        </div>
+
+        <div class="card-body">
+
+            <form asp-controller="ReprocessFabricReceive"
+                  asp-action="Create"
+                  method="post"
+                  id="receiveReturnForm">
+
+                @Html.AntiForgeryToken()
+
+                <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+
+                <!-- =========================================
+                     STORE AND BATCH
+                ========================================== -->
+
+                <div class="row">
+
+                    <div class="col-md-3 mb-2">
+
+                        <label asp-for="StoreName" class="form-label">
+                            Store Name <span class="text-danger">*</span>
+                        </label>
+
+                        <select asp-for="StoreName"
+                                class="form-select"
+                                id="StoreName">
+
+                            <option value="">-- Select Store --</option>
+                            <option value="CCL-02 [Finish Fabric Store] - Garments">CCL-02 [Finish Fabric Store] - Garments</option>
+                            <option value="TKL [Finish Fabric Store] - Garments">TKL [Finish Fabric Store] - Garments</option>
+                            <option value="Clothing [Finish Fabric Store] - Garments">Clothing [Finish Fabric Store] - Garments</option>
+                            <option value="CCL [Finish Fabric Store] - Garments">CCL [Finish Fabric Store] - Garments</option>
+                            <option value="CCL [Sample- Finish Fabric Store]">CCL [Sample- Finish Fabric Store]</option>
+                            <option value="CCL-02 [Sample- Finish Fabric Store]">CCL-02 [Sample- Finish Fabric Store]</option>
+                            <option value="Clothing [Sample- Finish Fabric Store]">Clothing [Sample- Finish Fabric Store]</option>
+                            <option value="TKL [Sample- Finish Fabric Store]">TKL [Sample- Finish Fabric Store]</option>
+                            <option value="CCL [Finish Fabric Store]-Seamless">CCL [Finish Fabric Store]-Seamless</option>
+
+                        </select>
+
+                        <span asp-validation-for="StoreName" class="text-danger"></span>
+
+                    </div>
+
+
+                    <div class="col-md-3 mb-2">
+
+                        <label asp-for="BatchNo" class="form-label">
+                            Batch No <span class="text-danger">*</span>
+                        </label>
+
+                        <select asp-for="BatchNo"
+                                asp-items="batches"
+                                class="form-select"
+                                id="BatchNo">
+
+                            <option value="">-- Search or Select Batch No --</option>
+
+                        </select>
+
+                        <span asp-validation-for="BatchNo" class="text-danger"></span>
+
+                    </div>
+
+                </div>
+
+                <hr />
+
+
+                <!-- =========================================
+                     AVAILABLE ROLLS SECTION
+                ========================================== -->
+
+                <div class="d-flex justify-content-between align-items-center mb-2">
+
+                    <h6 class="mb-0"><strong>Available Rolls</strong></h6>
+
+                    <span class="badge bg-primary" id="selectedCount">
+                        Selected: 0 / 0
+                    </span>
+
+                </div>
+
+                <div class="roll-wrapper">
+
+                    <!-- SINGLE container for header + rows -->
+                    <div id="availableRollsContainer">
+
+                        <div class="text-center text-muted p-3 placeholder-message">
+                            Select Store and Batch No
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <!-- =========================================
+                     BUTTONS
+                ========================================== -->
+
+                <div class="d-flex justify-content-end gap-2 pt-2">
+
+                    <a asp-controller="FinishFabricReceiveReturn"
+                       asp-action="ReprocessFabricReceiveList"
+                       class="btn btn-secondary">
+                        Back
+                    </a>
+
+                    <button type="submit"
+                            class="btn btn-primary"
+                            id="saveBtn"
+                            disabled>
+                        <i class="fa fa-save"></i> Save
+                    </button>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+@section Scripts {
+
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+
+    <script>
+        $(document).ready(function () {
+
+            let availableRollRequest = null;
+
+            // =====================================
+            // SELECT2
+            // =====================================
+
+            $("#BatchNo").select2({
+                placeholder: "-- Search or Select Batch No --",
+                allowClear: true,
+                width: "100%",
+                minimumResultsForSearch: 0
+            });
+
+            // =====================================
+            // HELPERS
+            // =====================================
+
+            function getStoreValue() {
+                return ($("#StoreName").val() || "").toString().trim();
+            }
+
+            function getBatchValue() {
+                return ($("#BatchNo").val() || "").toString().trim();
+            }
+
+            function normalize(value) {
+                return (value || "").toString().trim().toLowerCase();
+            }
+
+            function getValue(item, upper, lower) {
+                return item?.[upper] ?? item?.[lower] ?? "";
+            }
+
+            function escapeHtml(value) {
+                return $("<div>").text(value ?? "").html();
+            }
+
+            // =====================================
+            // BUILD RECEIVED BARCODE TABLE HTML
+            // =====================================
+
+            function buildReceivedBarcodeTableHtml(receivedBarcodes) {
+
+                if (!Array.isArray(receivedBarcodes) || receivedBarcodes.length === 0) {
+                    return "";
+                }
+
+                let rows = receivedBarcodes.map(function (row, i) {
+                    let bc  = row.barcodeNo   ?? row.BARCODE_NO   ?? row.barcodE_NO   ?? "";
+                    let qty = row.qty         ?? row.AVAILABLE_QNTY ?? row.availablE_QNTY ?? "";
+                    return `
+                        <tr>
+                            <td class="text-muted" style="width:30px;">${i + 1}</td>
+                            <td><code>${escapeHtml(bc)}</code></td>
+                            <td style="width:60px;">${escapeHtml(qty)}</td>
+                        </tr>
+                    `;
+                }).join("");
+
+                return `
+                    <hr>
+                    <p class="mb-1"><strong>Already Received Barcodes (${receivedBarcodes.length}):</strong></p>
+                    <div style="
+                        max-height: 180px;
+                        overflow-y: auto;
+                        border: 1px solid #dee2e6;
+                        border-radius: 6px;
+                        background: #f8f9fa;
+                        padding: 6px;
+                        font-size: 0.85rem;
+                    ">
+                        <table class="table table-sm table-borderless mb-0">
+                            <thead>
+                                <tr style="font-size:0.75rem; color:#6c757d;">
+                                    <th style="width:30px;">#</th>
+                                    <th>Barcode No</th>
+                                    <th style="width:60px;">Qty</th>
+                                </tr>
+                            </thead>
+                            <tbody>${rows}</tbody>
+                        </table>
+                    </div>
+                `;
+            }
+
+            // =====================================
+            // SELECTED COUNT
+            // =====================================
+
+            function updateSelectedCount() {
+                let total = $(".roll-checkbox").length;
+                let selected = $(".roll-checkbox:checked").length;
+
+                $("#selectedCount").text("Selected: " + selected + " / " + total);
+                $("#saveBtn").prop("disabled", selected === 0);
+
+                let $selectAll = $("#selectAllRolls");
+                $selectAll.prop("checked", total > 0 && total === selected);
+                $selectAll.prop("indeterminate", selected > 0 && selected < total);
+            }
+
+            // =====================================
+            // RESET CONTAINER
+            // =====================================
+
+            function resetRollContainer(message) {
+                $("#availableRollsContainer").html(`
+                    <div class="text-center text-muted p-3 placeholder-message">
+                        ${escapeHtml(message)}
+                    </div>
+                `);
+                $(".barcode-hidden-input").remove();
+                updateSelectedCount();
+            }
+
+            // =====================================
+            // CANCEL REQUEST
+            // =====================================
+
+            function cancelPreviousRequest() {
+                if (availableRollRequest) {
+                    try { availableRollRequest.abort(); } catch (e) { }
+                    availableRollRequest = null;
+                }
+            }
+
+            // =====================================
+            // POPUP: STORE VALIDATION FAILED
+            // =====================================
+
+            function showStoreMismatch(batch, store) {
+                resetRollContainer("Store mismatch — please select the correct store.");
+
+                Swal.fire({
+                    icon: "warning",
+                    title: "Invalid Store!",
+                    html: `
+                        <div style="text-align:left;">
+                            <p><strong>Batch No:</strong> ${escapeHtml(batch)}</p>
+                            <p><strong>Selected Store:</strong> ${escapeHtml(store)}</p>
+                            <hr>
+                            <p class="text-danger mb-0">
+                                <i class="fa fa-exclamation-triangle"></i>
+                                This batch does not belong to the selected store.
+                            </p>
+                            <p class="mt-2">Please select the correct store for this batch.</p>
+                        </div>
+                    `,
+                    confirmButtonText: "OK",
+                    confirmButtonColor: "#dc3545"
+                });
+            }
+
+            // =====================================
+            // POPUP: ALL ROLLS ALREADY RECEIVED
+            // (with received barcode list)
+            // =====================================
+
+            function showAllReceived(batch, store, total, received, receivedBarcodes) {
+
+                resetRollContainer("All rolls have already been received for this batch.");
+
+                let barcodeTableHtml = buildReceivedBarcodeTableHtml(receivedBarcodes);
+
+                Swal.fire({
+                    icon: "info",
+                    title: "All Rolls Already Received",
+                    html: `
+                        <div style="text-align:left;">
+                            <p><strong>Batch No:</strong> ${escapeHtml(batch)}</p>
+                            <p><strong>Store:</strong> ${escapeHtml(store)}</p>
+                            <hr>
+                            <p><strong>Total Rolls:</strong> ${total}</p>
+                            <p class="mb-1"><strong>Already Received:</strong>
+                                <span class="text-danger">${received}</span>
+                            </p>
+                            <p class="mb-1"><strong>Remaining:</strong>
+                                <span class="text-success">0</span>
+                            </p>
+
+                            ${barcodeTableHtml}
+
+                            <hr>
+                            <p class="mb-0">Nothing left to receive for this batch.</p>
+                        </div>
+                    `,
+                    confirmButtonText: "OK",
+                    confirmButtonColor: "#0d6efd",
+                    width: 520
+                });
+            }
+
+            // =====================================
+            // POPUP: PARTIAL RECEIVED
+            // (with received barcode list)
+            // =====================================
+
+            function showPartialReceived(batch, store, total, received, available, receivedBarcodes) {
+
+                resetRollContainer(
+                    `Partially received — showing only ${available} remaining roll(s).`
+                );
+
+                let barcodeTableHtml = buildReceivedBarcodeTableHtml(receivedBarcodes);
+
+                Swal.fire({
+                    icon: "warning",
+                    title: "Some Rolls Already Received!",
+                    html: `
+                        <div style="text-align:left;">
+                            <p class="mb-1"><strong>Batch No:</strong> ${escapeHtml(batch)}</p>
+                            <p class="mb-1"><strong>Store:</strong> ${escapeHtml(store)}</p>
+                            <hr>
+                            <p class="mb-1"><strong>Total Rolls:</strong> ${total}</p>
+                            <p class="text-danger mb-1">
+                                <i class="fa fa-check-circle"></i>
+                                Already Received: <strong>${received}</strong>
+                            </p>
+                            <p class="text-success mb-1">
+                                <i class="fa fa-hourglass-half"></i>
+                                Remaining: <strong>${available}</strong>
+                            </p>
+
+                            ${barcodeTableHtml}
+
+                            <hr>
+                            <p class="mb-0">
+                                <i class="fa fa-info-circle"></i>
+                                <strong>Only the remaining ${available} roll(s)</strong>
+                                will be shown below.
+                            </p>
+                        </div>
+                    `,
+                    confirmButtonText: "Continue",
+                    confirmButtonColor: "#ffc107",
+                    allowOutsideClick: false,
+                    allowEscapeKey: false,
+                    width: 520
+                });
+            }
+
+            // =====================================
+            // POPUP: NO DATA FOUND
+            // =====================================
+
+            function showNoData(batch, store) {
+                resetRollContainer("No available rolls found.");
+
+                Swal.fire({
+                    icon: "warning",
+                    title: "No Rolls Found",
+                    html: `
+                        <div style="text-align:left;">
+                            <p><strong>Batch No:</strong> ${escapeHtml(batch)}</p>
+                            <p><strong>Store:</strong> ${escapeHtml(store)}</p>
+                            <hr>
+                            <p class="mb-0">
+                                No available rolls were found for this
+                                batch and store combination.
+                            </p>
+                        </div>
+                    `,
+                    confirmButtonText: "OK",
+                    confirmButtonColor: "#ffc107"
+                });
+            }
+
+            // =====================================
+            // RENDER ROLL TABLE
+            // =====================================
+
+            function renderRolls(rows) {
+
+                $("#availableRollsContainer").html(`
+                    <div class="roll-header">
+                        <div><input type="checkbox" id="selectAllRolls" class="form-check-input"></div>
+                        <div>Batch No</div>
+                        <div>Company Name</div>
+                        <div>Barcode No</div>
+                        <div>Available Qty</div>
+                        <div>Item Description</div>
+                    </div>
+                    <div id="rollDataContainer"></div>
+                `);
+
+                let $container = $("#rollDataContainer");
+
+                $.each(rows, function (index, item) {
+
+                    let $row = $("<div>", { class: "roll-data" });
+
+                    let $checkbox = $("<input>", {
+                        type: "checkbox",
+                        class: "form-check-input roll-checkbox"
+                    });
+                    $checkbox.data("roll", item);
+
+                    $row.append($("<div>").append($checkbox));
+
+                    function addField(value) {
+                        $row.append(
+                            $("<div>").append(
+                                $("<input>", {
+                                    type: "text",
+                                    class: "form-control form-control-sm",
+                                    readonly: true,
+                                    value: value ?? "",
+                                    title: value ?? ""
+                                })
+                            )
+                        );
+                    }
+
+                    addField(getValue(item, "BATCH_NO", "batcH_NO"));
+                    addField(getValue(item, "COMPANY_NAME", "companY_NAME"));
+                    addField(getValue(item, "BARCODE_NO", "barcodE_NO"));
+                    addField(getValue(item, "AVAILABLE_QNTY", "availablE_QNTY"));
+                    addField(getValue(item, "ITEM_DESCRIPTION", "iteM_DESCRIPTION"));
+
+                    $container.append($row);
+                });
+
+                updateSelectedCount();
+            }
+
+            // =====================================
+            // LOAD AVAILABLE ROLLS
+            // =====================================
+
+            function loadAvailableRolls() {
+
+                let selectedStore = getStoreValue();
+                let batchNo = getBatchValue();
+
+                cancelPreviousRequest();
+                $(".barcode-hidden-input").remove();
+
+                if (!selectedStore) {
+                    resetRollContainer("Please select Store Name.");
+                    return;
+                }
+
+                if (!batchNo) {
+                    resetRollContainer("Please select Batch No.");
+                    return;
+                }
+
+                resetRollContainer("Loading available rolls...");
+
+                let request = $.ajax({
+                    url: '@Url.Action("GetAvailableRolls", "ReprocessFabricReceive")',
+                    type: "GET",
+                    dataType: "json",
+                    timeout: 130000,
+                    data: {
+                        batchNo: batchNo,
+                        storeName: selectedStore
+                    },
+
+                    success: function (response) {
+
+                        if (availableRollRequest !== request) return;
+
+                        if (!response || response.success !== true) {
+                            resetRollContainer("Unable to load rolls.");
+                            Swal.fire({
+                                icon: "error",
+                                title: "Error!",
+                                text: (response && response.message) || "Unable to load rolls."
+                            });
+                            return;
+                        }
+
+                        let allData = Array.isArray(response.data) ? response.data : [];
+                        let receivedBarcodes = Array.isArray(response.receivedBarcodes)
+                            ? response.receivedBarcodes
+                            : [];
+
+                        let batch = response.batchNo || batchNo;
+
+                        let backendTotal     = Number(response.totalRolls)     || 0;
+                        let backendReceived  = Number(response.receivedCount)  || 0;
+                        let backendAvailable = Number(response.availableCount) || 0;
+                        let allReceivedFlag  = response.allReceived === true;
+                        let storeMismatch    = response.storeMismatch === true;
+
+                        console.log("Server Response:", response);
+                        console.log("Received Barcodes:", receivedBarcodes);
+
+                        // =====================================
+                        // STEP 1: STORE MISMATCH
+                        // =====================================
+
+                        if (storeMismatch) {
+                            showStoreMismatch(batch, selectedStore);
+                            return;
+                        }
+
+                        // =====================================
+                        // STEP 2: ALL RECEIVED
+                        // =====================================
+
+                        if (allReceivedFlag ||
+                            (backendTotal > 0 && backendAvailable === 0)) {
+
+                            showAllReceived(
+                                batch,
+                                selectedStore,
+                                backendTotal,
+                                backendReceived,
+                                receivedBarcodes              // ✅ pass
+                            );
+                            return;
+                        }
+
+                        // =====================================
+                        // STEP 3: CLIENT-SIDE STORE FILTER
+                        // =====================================
+
+                        let storeData = allData.filter(function (item) {
+                            let backendStore = getValue(item, "STORE_NAME", "storE_NAME");
+                            return normalize(backendStore) === normalize(selectedStore);
+                        });
+
+                        if (allData.length > 0 && storeData.length === 0) {
+                            showStoreMismatch(batch, selectedStore);
+                            return;
+                        }
+
+                        // =====================================
+                        // STEP 4: DEDUPE AVAILABLE
+                        // =====================================
+
+                        let availableBarcodeSet = new Set();
+                        let availableData = storeData.filter(function (item) {
+                            let bc = getValue(item, "BARCODE_NO", "barcodE_NO");
+                            if (!bc) return false;
+                            let key = normalize(bc);
+                            if (availableBarcodeSet.has(key)) return false;
+                            availableBarcodeSet.add(key);
+                            return true;
+                        });
+
+                        let effectiveTotal     = backendTotal     > 0 ? backendTotal     : availableData.length;
+                        let effectiveReceived  = backendReceived  > 0 ? backendReceived  : 0;
+                        let effectiveAvailable = backendAvailable > 0 ? backendAvailable : availableData.length;
+
+                        if (effectiveAvailable === 0 && availableData.length > 0) {
+                            effectiveAvailable = availableData.length;
+                        }
+
+                        console.log({
+                            batch: batch,
+                            store: selectedStore,
+                            backendTotal: effectiveTotal,
+                            backendReceived: effectiveReceived,
+                            backendAvailable: effectiveAvailable,
+                            receivedBarcodesCount: receivedBarcodes.length,
+                            dataRows: availableData.length
+                        });
+
+                        // =====================================
+                        // STEP 5: ALL RECEIVED (fallback)
+                        // =====================================
+
+                        if (effectiveTotal > 0 && effectiveAvailable === 0) {
+                            showAllReceived(
+                                batch,
+                                selectedStore,
+                                effectiveTotal,
+                                effectiveReceived,
+                                receivedBarcodes           // ✅ pass
+                            );
+                            return;
+                        }
+
+                        // =====================================
+                        // STEP 6: PARTIAL RECEIVED
+                        // ✅ now passes receivedBarcodes
+                        // =====================================
+
+                        if (effectiveReceived > 0 && effectiveAvailable > 0) {
+
+                            showPartialReceived(
+                                batch,
+                                selectedStore,
+                                effectiveTotal,
+                                effectiveReceived,
+                                effectiveAvailable,
+                                receivedBarcodes          // ✅ pass
+                            );
+
+                            if (availableData.length > 0) {
+                                renderRolls(availableData);
+                            }
+
+                            return;
+                        }
+
+                        // =====================================
+                        // STEP 7: FULLY AVAILABLE
+                        // =====================================
+
+                        if (availableData.length === 0) {
+                            showNoData(batch, selectedStore);
+                            return;
+                        }
+
+                        renderRolls(availableData);
+                    },
+
+                    error: function (xhr, status) {
+
+                        if (status === "abort") return;
+                        if (availableRollRequest !== request) return;
+
+                        resetRollContainer(
+                            status === "timeout"
+                                ? "Request timed out. Please try again."
+                                : "Failed to load available rolls."
+                        );
+
+                        Swal.fire({
+                            icon: "error",
+                            title: "Loading Failed",
+                            text: status === "timeout"
+                                ? "Request timed out. Please try again."
+                                : "Failed to load available rolls."
+                        });
+                    },
+
+                    complete: function () {
+                        if (availableRollRequest === request) {
+                            availableRollRequest = null;
+                        }
+                    }
+                });
+
+                availableRollRequest = request;
+            }
+
+            // =====================================
+            // EVENTS
+            // =====================================
+
+            $("#StoreName").on("change", loadAvailableRolls);
+            $("#BatchNo").on("change", loadAvailableRolls);
+
+            // =====================================
+            // UPDATE HIDDEN BARCODES
+            // =====================================
+
+            function updateSelectedBarcodes() {
+
+                $(".barcode-hidden-input").remove();
+
+                $(".roll-checkbox:checked").each(function () {
+                    let item = $(this).data("roll");
+                    let barcode = getValue(item, "BARCODE_NO", "barcodE_NO");
+                    if (barcode) {
+                        $("<input>", {
+                            type: "hidden",
+                            name: "BarcodeNos",
+                            value: barcode,
+                            class: "barcode-hidden-input"
+                        }).appendTo("#receiveReturnForm");
+                    }
+                });
+
+                updateSelectedCount();
+            }
+
+            // =====================================
+            // SELECT ALL
+            // =====================================
+
+            $(document).on("change", "#selectAllRolls", function () {
+                $(".roll-checkbox").prop("checked", $(this).is(":checked"));
+                updateSelectedBarcodes();
+            });
+
+            // =====================================
+            // INDIVIDUAL CHECKBOX
+            // =====================================
+
+            $(document).on("change", ".roll-checkbox", updateSelectedBarcodes);
+
+            // =====================================
+            // FORM SUBMIT
+            // =====================================
+
+            $("#receiveReturnForm").on("submit", function (e) {
+
+                updateSelectedBarcodes();
+
+                let store = getStoreValue();
+                let batch = getBatchValue();
+                let selected = $(".roll-checkbox:checked").length;
+                let barcodeCount = $(".barcode-hidden-input").length;
+
+                if (!store) { e.preventDefault(); alert("Please select Store Name."); return false; }
+                if (!batch) { e.preventDefault(); alert("Please select Batch No."); return false; }
+                if (selected === 0 || barcodeCount === 0) {
+                    e.preventDefault();
+                    alert("Please select at least one Barcode.");
+                    return false;
+                }
+
+                $("#saveBtn")
+                    .prop("disabled", true)
+                    .html('<i class="fa fa-spinner fa-spin"></i> Saving...');
+
+                return true;
+            });
+
+            // =====================================
+            // INITIAL STATE
+            // =====================================
+
+            resetRollContainer("Select Store and Batch No");
+
+        });
+    </script>
+
+}

@@ -23,10 +23,7 @@
 
         <div class="card-body">
 
-            <form asp-controller="FinishFabricReceiveReturn"
-                  asp-action="Create"
-                  method="post"
-                  id="receiveReturnForm">
+            <form asp-controller="FinishFabricReceiveReturn" asp-action="Create" method="post" id="receiveReturnForm">
 
                 @Html.AntiForgeryToken()
 
@@ -158,7 +155,7 @@
 
                         <div>Barcode No</div>
 
-                        <div>Available Qty</div>
+                        <div>Return Qty</div>
 
                         <div>Item Description</div>
 

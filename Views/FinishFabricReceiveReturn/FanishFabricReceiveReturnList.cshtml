@@ -17,18 +17,28 @@
     bool canDelete = ViewBag.CanDelete ?? false;
 
     string search = ViewBag.SearchString ?? "";
+    string rrType = ViewBag.RrType ?? "Return";
+
+    string pageTitle = rrType == "Return"
+        ? "Finish Fabric Receive Return List"
+        : "Reprocess Fabric Receive List";
+
+    string qtyTitle = rrType == "Return"
+        ? "Return Qty"
+        : "Receive Qty";
 }
 
 <link rel="stylesheet"
       href="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.css" />
 
 <h2 class="text-center mb-2">
-    Finish Fabric Receive Return List
+    @pageTitle
 </h2>
 
 <p class="text-muted text-center mb-3">
     Total Records: <strong>@ViewBag.totalReadings</strong>
 </p>
+
 
 <!-- TOOLBAR -->
 
@@ -37,16 +47,11 @@
     <!-- SEARCH -->
 
     <form method="get"
-          asp-controller="FinishFabricReceiveReturn"
-          asp-action="FanishFabricReceiveReturnList"
-          class="d-flex gap-2"
-          id="searchForm">
+          asp-controller="FinishFabricReceiveReturn" asp-action="FinishFabricReceiveReturnList" class="d-flex gap-2" id="searchForm">
 
-        <input type="text"
-               name="searchString"
-               id="searchBox"
-               value="@search"
-               class="form-control"
+        <input type="hidden" name="rrType" value="@rrType" />
+
+        <input type="text" name="searchString" id="searchBox" value="@search" class="form-control"
                placeholder="Search Batch / Barcode / Company / Store..."
                style="width:350px;" />
 
@@ -54,25 +59,24 @@
             <i class="fa fa-search"></i> Search
         </button>
 
-        <a asp-action="FanishFabricReceiveReturnList"
+        <a asp-controller="FinishFabricReceiveReturn" asp-action="FinishFabricReceiveReturnList" asp-route-rrType="@rrType"
            class="btn btn-secondary">
             Clear
         </a>
 
     </form>
 
-    <!-- ACTION BUTTONS -->
 
+    <!-- ACTION BUTTONS -->
 
     <div class="d-flex gap-2">
 
         @if (canCreate)
         {
-            <a asp-controller="FinishFabricReceiveReturn"
-               asp-action="Create"
+            <a asp-controller="FinishFabricReceiveReturn" asp-action="Create" asp-route-rrType="@rrType"
                class="btn btn-primary">
-
                 <i class="fa fa-plus-circle me-1"></i> Create
+
             </a>
         }
 
@@ -81,10 +85,10 @@
                 onclick="window.history.back();">
 
             <i class="fa fa-reply me-1"></i> Back
+
         </button>
 
     </div>
-
 
 </div>
 
@@ -104,7 +108,7 @@
                 <th>Store Name</th>
                 <th>Company Name</th>
                 <th>Barcode No</th>
-                <th>Available Qty</th>
+                <th>@qtyTitle</th>
                 <th>Item Description</th>
                 <th>Actions</th>
 
@@ -154,33 +158,18 @@
 
                             <div class="d-flex justify-content-center gap-2">
 
-                                @* @if (canEdit)
-                                {
-                                    <a asp-controller="FinishFabricReceiveReturn"
-                                       asp-action="Edit"
-                                       asp-route-id="@item.Ffrrid"
-                                       class="btn btn-success btn-sm">
-
-                                        <i class="fa fa-edit"></i> Edit
-
-                                    </a>
-                                } *@
-
                                 @if (canDelete)
                                 {
-                                    <a asp-controller="FinishFabricReceiveReturn"
-                                       asp-action="Delete"
-                                       asp-route-id="@item.Ffrrid"
-                                       class="btn btn-danger btn-sm">
-
+                                    <a asp-controller="FinishFabricReceiveReturn" asp-action="Delete" asp-route-id="@item.Ffrrid" asp-route-rrType="@rrType" class="btn btn-danger btn-sm">
                                         <i class="fa fa-trash"></i> Delete
-
                                     </a>
                                 }
 
                                 @if (!canEdit && !canDelete)
                                 {
-                                    <span class="text-muted">No Action</span>
+                                    <span class="text-muted">
+                                        No Action
+                                    </span>
                                 }
 
                             </div>
@@ -223,9 +212,11 @@
             <li class="page-item @(currentPage <= 1 ? "disabled" : "")">
 
                 <a class="page-link"
-                   asp-action="FanishFabricReceiveReturnList"
+                   asp-controller="FinishFabricReceiveReturn"
+                   asp-action="FinishFabricReceiveReturnList"
                    asp-route-page="@(currentPage - 1)"
-                   asp-route-searchString="@search">
+                   asp-route-searchString="@search"
+                   asp-route-rrType="@rrType">
 
                     Prev
 
@@ -233,15 +224,18 @@
 
             </li>
 
+
             <!-- PAGE NUMBERS -->
             @for (int i = startPage; i <= endPage; i++)
             {
                 <li class="page-item @(i == currentPage ? "active" : "")">
 
                     <a class="page-link"
-                       asp-action="FanishFabricReceiveReturnList"
+                       asp-controller="FinishFabricReceiveReturn"
+                       asp-action="FinishFabricReceiveReturnList"
                        asp-route-page="@i"
-                       asp-route-searchString="@search">
+                       asp-route-searchString="@search"
+                       asp-route-rrType="@rrType">
 
                         @i
 
@@ -250,14 +244,17 @@
                 </li>
             }
 
+
             <!-- NEXT -->
 
             <li class="page-item @(currentPage >= totalPages ? "disabled" : "")">
 
                 <a class="page-link"
-                   asp-action="FanishFabricReceiveReturnList"
+                   asp-controller="FinishFabricReceiveReturn"
+                   asp-action="FinishFabricReceiveReturnList"
                    asp-route-page="@(currentPage + 1)"
-                   asp-route-searchString="@search">
+                   asp-route-searchString="@search"
+                   asp-route-rrType="@rrType">
 
                     Next
 
@@ -283,7 +280,9 @@
 
         $(document).ready(function () {
 
+            // =====================================
             // TOASTR CONFIGURATION
+            // =====================================
 
             toastr.options = {
                 closeButton: true,
@@ -296,46 +295,58 @@
             };
 
 
+            // =====================================
             // SUCCESS MESSAGE
+            // =====================================
 
             var successMessage = @Html.Raw(
-                            System.Text.Json.JsonSerializer.Serialize(
-                                    TempData["SuccessMessage"]?.ToString()
-                            )
-                    );
+                                                    System.Text.Json.JsonSerializer.Serialize(
+                                                                    TempData["SuccessMessage"]?.ToString()
+                                                    )
+                                    );
 
-        if (successMessage) {
-            toastr.success(successMessage);
-        }
+    if (successMessage) {
+        toastr.success(successMessage);
+    }
 
 
+            // =====================================
             // ERROR MESSAGE
+            // =====================================
 
             var errorMessage = @Html.Raw(
-                        System.Text.Json.JsonSerializer.Serialize(
-                                TempData["ErrorMessage"]?.ToString()
-                        )
-                );
+                                        System.Text.Json.JsonSerializer.Serialize(
+                                                        TempData["ErrorMessage"]?.ToString()
+                                        )
+                        );
 
-        if (errorMessage) {
-            toastr.error(errorMessage);
-        }
+    if (errorMessage) {
+        toastr.error(errorMessage);
+    }
 
 
-            // AUTO SEARCH AFTER TYPING
+            // =====================================
+            // AUTO SEARCH
+            // =====================================
+
+            let searchTimer;
 
             $("#searchBox").on("input", function () {
 
-                clearTimeout(this.delay);
+                clearTimeout(searchTimer);
 
-                this.delay = setTimeout(() => {
+                searchTimer = setTimeout(function () {
+
                     $("#searchForm").submit();
+
                 }, 1000);
 
             });
 
 
+            // =====================================
             // KEEP CURSOR IN SEARCH BOX
+            // =====================================
 
             let searchBox = document.getElementById("searchBox");
 

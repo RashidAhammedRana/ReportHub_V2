@@ -1,0 +1,382 @@
+﻿@model IEnumerable<ReportHub_V2.Models.TblFinFabRcvRtn>
+
+@{
+    ViewData["Title"] = "Reprocess Fabric Receive List";
+
+    int currentPage = ViewBag.CurrentPage ?? 1;
+    int totalPages = ViewBag.TotalPages ?? 0;
+    int pageSize = 20;
+
+    int sl = (currentPage - 1) * pageSize;
+
+    int startPage = Math.Max(1, currentPage - 2);
+    int endPage = Math.Min(totalPages, currentPage + 2);
+
+    bool canCreate = ViewBag.CanCreate ?? false;
+    bool canEdit = ViewBag.CanEdit ?? false;
+    bool canDelete = ViewBag.CanDelete ?? false;
+
+    string search = ViewBag.SearchString ?? "";
+    string rrType = ViewBag.RrType ?? "Receive";
+
+    string pageTitle = rrType == "Return"
+        ? "Reprocess Fabric Return List"
+        : "Reprocess Fabric Receive List";
+
+    string qtyTitle = rrType == "Return"
+        ? "Return Qty"
+        : "Receive Qty";
+}
+
+<link rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.css" />
+
+<h2 class="text-center mb-2">
+    @pageTitle
+</h2>
+
+<p class="text-muted text-center mb-3">
+    Total Records: <strong>@ViewBag.totalReadings</strong>
+</p>
+
+
+<!-- TOOLBAR -->
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+
+    <!-- SEARCH -->
+
+    <form method="get"
+          asp-controller="ReprocessFabricReceive" asp-action="ReprocessFabricReceiveList" class="d-flex gap-2" id="searchForm">
+
+        <input type="hidden" name="rrType" value="@rrType" />
+
+        <input type="text" name="searchString" id="searchBox" value="@search" class="form-control"
+               placeholder="Search Batch / Barcode / Company / Store..."
+               style="width:350px;" />
+
+        <button type="submit" class="btn btn-primary">
+            <i class="fa fa-search"></i> Search
+        </button>
+
+        <a asp-controller="ReprocessFabricReceive"
+           asp-action="ReprocessFabricReceiveList"
+           asp-route-rrType="@rrType"
+           class="btn btn-secondary">
+
+            Clear
+
+        </a>
+
+    </form>
+
+
+    <!-- ACTION BUTTONS -->
+
+    <div class="d-flex gap-2">
+
+        @if (canCreate)
+        {
+            <a asp-controller="ReprocessFabricReceive"
+               asp-action="Create"
+               asp-route-rrType="@rrType"
+               class="btn btn-primary">
+
+                <i class="fa fa-plus-circle me-1"></i> Create
+
+            </a>
+        }
+
+        <button type="button"
+                class="btn btn-secondary"
+                onclick="window.history.back();">
+
+            <i class="fa fa-reply me-1"></i> Back
+
+        </button>
+
+    </div>
+
+</div>
+
+
+<!-- TABLE -->
+
+<div class="table-responsive">
+
+    <table class="table table-bordered table-striped table-hover align-middle">
+
+        <thead class="table-primary">
+
+            <tr class="text-center">
+
+                <th>SL</th>
+                <th>Batch No</th>
+                <th>Store Name</th>
+                <th>Company Name</th>
+                <th>Barcode No</th>
+                <th>@qtyTitle</th>
+                <th>Item Description</th>
+                <th>Actions</th>
+
+            </tr>
+
+        </thead>
+
+        <tbody>
+
+            @if (Model != null && Model.Any())
+            {
+                foreach (var item in Model)
+                {
+                    sl++;
+
+                    <tr>
+
+                        <td class="text-center">
+                            @sl
+                        </td>
+
+                        <td>
+                            @item.BatchNo
+                        </td>
+
+                        <td>
+                            @item.StoreName
+                        </td>
+
+                        <td>
+                            @item.CompanyName
+                        </td>
+
+                        <td>
+                            @item.BarcodeNo
+                        </td>
+
+                        <td class="text-end">
+                            @item.AvailableQnty
+                        </td>
+
+                        <td style="min-width:250px;">
+                            @item.ItemDescription
+                        </td>
+
+                        <td class="text-center">
+
+                            <div class="d-flex justify-content-center gap-2">
+
+                                @if (canDelete)
+                                {
+                                    <a asp-controller="ReprocessFabricReceive"
+                                       asp-action="Delete"
+                                       asp-route-id="@item.Ffrrid"
+                                       asp-route-rrType="@rrType"
+                                       class="btn btn-danger btn-sm">
+
+                                        <i class="fa fa-trash"></i> Delete
+
+                                    </a>
+                                }
+
+                                @if (!canEdit && !canDelete)
+                                {
+                                    <span class="text-muted">
+                                        No Action
+                                    </span>
+                                }
+
+                            </div>
+
+                        </td>
+
+                    </tr>
+                }
+            }
+            else
+            {
+                <tr>
+
+                    <td colspan="8"
+                        class="text-center text-danger p-4">
+
+                        No records found!
+
+                    </td>
+
+                </tr>
+            }
+
+        </tbody>
+
+    </table>
+
+</div>
+
+
+<!-- PAGINATION -->
+@if (totalPages > 1)
+{
+    <nav aria-label="Page navigation">
+
+        <ul class="pagination justify-content-center flex-wrap">
+
+            <!-- PREVIOUS -->
+
+            <li class="page-item @(currentPage <= 1 ? "disabled" : "")">
+
+                <a class="page-link"
+                   asp-controller="ReprocessFabricReceive"
+                   asp-action="ReprocessFabricReceiveList"
+                   asp-route-page="@(currentPage - 1)"
+                   asp-route-searchString="@search"
+                   asp-route-rrType="@rrType">
+
+                    Prev
+
+                </a>
+
+            </li>
+
+
+            <!-- PAGE NUMBERS -->
+            @for (int i = startPage; i <= endPage; i++)
+            {
+                <li class="page-item @(i == currentPage ? "active" : "")">
+
+                    <a class="page-link"
+                       asp-controller="ReprocessFabricReceive"
+                       asp-action="ReprocessFabricReceiveList"
+                       asp-route-page="@i"
+                       asp-route-searchString="@search"
+                       asp-route-rrType="@rrType">
+
+                        @i
+
+                    </a>
+
+                </li>
+            }
+
+
+            <!-- NEXT -->
+
+            <li class="page-item @(currentPage >= totalPages ? "disabled" : "")">
+
+                <a class="page-link"
+                   asp-controller="ReprocessFabricReceive"
+                   asp-action="ReprocessFabricReceiveList"
+                   asp-route-page="@(currentPage + 1)"
+                   asp-route-searchString="@search"
+                   asp-route-rrType="@rrType">
+
+                    Next
+
+                </a>
+
+            </li>
+
+        </ul>
+
+    </nav>
+
+    <p class="text-center text-muted">
+        Page @currentPage of @totalPages
+    </p>
+}
+
+
+@section Scripts {
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.js"></script>
+
+    <script>
+
+        $(document).ready(function () {
+
+            // =====================================
+            // TOASTR CONFIGURATION
+            // =====================================
+
+            toastr.options = {
+                closeButton: true,
+                progressBar: true,
+                newestOnTop: true,
+                positionClass: "toast-top-right",
+                preventDuplicates: true,
+                timeOut: 5000,
+                extendedTimeOut: 2000
+            };
+
+
+            // =====================================
+            // SUCCESS MESSAGE
+            // =====================================
+
+            var successMessage = @Html.Raw(
+                            System.Text.Json.JsonSerializer.Serialize(
+                                    TempData["SuccessMessage"]?.ToString()
+                            )
+                    );
+
+        if (successMessage) {
+            toastr.success(successMessage);
+        }
+
+
+            // =====================================
+            // ERROR MESSAGE
+            // =====================================
+
+            var errorMessage = @Html.Raw(
+                        System.Text.Json.JsonSerializer.Serialize(
+                                TempData["ErrorMessage"]?.ToString()
+                        )
+                );
+
+        if (errorMessage) {
+            toastr.error(errorMessage);
+        }
+
+
+            // =====================================
+            // AUTO SEARCH
+            // =====================================
+
+            let searchTimer;
+
+            $("#searchBox").on("input", function () {
+
+                clearTimeout(searchTimer);
+
+                searchTimer = setTimeout(function () {
+
+                    $("#searchForm").submit();
+
+                }, 1000);
+
+            });
+
+
+            // =====================================
+            // KEEP CURSOR IN SEARCH BOX
+            // =====================================
+
+            let searchBox = document.getElementById("searchBox");
+
+            if (searchBox) {
+
+                searchBox.focus();
+
+                let value = searchBox.value;
+
+                searchBox.value = "";
+
+                searchBox.value = value;
+
+            }
+
+        });
+
+    </script>
+
+}
