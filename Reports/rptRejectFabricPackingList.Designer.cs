@@ -114,6 +114,8 @@
             // sqlDataSource1
             // 
             this.sqlDataSource1.ConnectionName = "DefaultConnection";
+            this.sqlDataSource1.ConnectionOptions.CommandTimeout = 300;
+            this.sqlDataSource1.ConnectionOptions.DbCommandTimeout = 300;
             this.sqlDataSource1.Name = "sqlDataSource1";
             storedProcQuery1.Name = "REJECT_FABRIC_BY_DATE";
             queryParameter1.Name = "@FROM_DATE";

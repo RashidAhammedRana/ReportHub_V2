@@ -46,6 +46,7 @@
             this.Detail = new DevExpress.XtraReports.UI.DetailBand();
             this.xrTable2 = new DevExpress.XtraReports.UI.XRTable();
             this.xrTableRow2 = new DevExpress.XtraReports.UI.XRTableRow();
+            this.xrTableCell123 = new DevExpress.XtraReports.UI.XRTableCell();
             this.xrTableCell4 = new DevExpress.XtraReports.UI.XRTableCell();
             this.xrTableCell98 = new DevExpress.XtraReports.UI.XRTableCell();
             this.xrTableCell108 = new DevExpress.XtraReports.UI.XRTableCell();
@@ -101,6 +102,7 @@
             this.PageHeader = new DevExpress.XtraReports.UI.PageHeaderBand();
             this.xrTable1 = new DevExpress.XtraReports.UI.XRTable();
             this.xrTableRow1 = new DevExpress.XtraReports.UI.XRTableRow();
+            this.xrTableCell121 = new DevExpress.XtraReports.UI.XRTableCell();
             this.xrTableCell1 = new DevExpress.XtraReports.UI.XRTableCell();
             this.xrTableCell94 = new DevExpress.XtraReports.UI.XRTableCell();
             this.xrTableCell106 = new DevExpress.XtraReports.UI.XRTableCell();
@@ -110,7 +112,6 @@
             this.xrTableCell118 = new DevExpress.XtraReports.UI.XRTableCell();
             this.xrTableCell2 = new DevExpress.XtraReports.UI.XRTableCell();
             this.xrTableCell3 = new DevExpress.XtraReports.UI.XRTableCell();
-            this.xrTableCell10 = new DevExpress.XtraReports.UI.XRTableCell();
             this.xrTableCell13 = new DevExpress.XtraReports.UI.XRTableCell();
             this.xrTableCell18 = new DevExpress.XtraReports.UI.XRTableCell();
             this.xrTableCell20 = new DevExpress.XtraReports.UI.XRTableCell();
@@ -122,6 +123,7 @@
             this.xrTableCell88 = new DevExpress.XtraReports.UI.XRTableCell();
             this.xrTableCell100 = new DevExpress.XtraReports.UI.XRTableCell();
             this.xrTableRow3 = new DevExpress.XtraReports.UI.XRTableRow();
+            this.xrTableCell122 = new DevExpress.XtraReports.UI.XRTableCell();
             this.xrTableCell26 = new DevExpress.XtraReports.UI.XRTableCell();
             this.xrTableCell95 = new DevExpress.XtraReports.UI.XRTableCell();
             this.xrTableCell107 = new DevExpress.XtraReports.UI.XRTableCell();
@@ -235,7 +237,7 @@
             // 
             this.BottomMargin.Controls.AddRange(new DevExpress.XtraReports.UI.XRControl[] {
             this.xrPageInfo1});
-            this.BottomMargin.HeightF = 23F;
+            this.BottomMargin.HeightF = 24.04169F;
             this.BottomMargin.Name = "BottomMargin";
             // 
             // xrPageInfo1
@@ -266,7 +268,7 @@
             this.xrTable2.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 96F);
             this.xrTable2.Rows.AddRange(new DevExpress.XtraReports.UI.XRTableRow[] {
             this.xrTableRow2});
-            this.xrTable2.SizeF = new System.Drawing.SizeF(2604F, 15F);
+            this.xrTable2.SizeF = new System.Drawing.SizeF(2674F, 15F);
             this.xrTable2.StylePriority.UseBorderColor = false;
             this.xrTable2.StylePriority.UseBorders = false;
             this.xrTable2.StylePriority.UseBorderWidth = false;
@@ -276,6 +278,7 @@
             // xrTableRow2
             // 
             this.xrTableRow2.Cells.AddRange(new DevExpress.XtraReports.UI.XRTableCell[] {
+            this.xrTableCell123,
             this.xrTableCell4,
             this.xrTableCell98,
             this.xrTableCell108,
@@ -328,6 +331,15 @@
             this.xrTableCell105});
             this.xrTableRow2.Name = "xrTableRow2";
             this.xrTableRow2.Weight = 1D;
+            // 
+            // xrTableCell123
+            // 
+            this.xrTableCell123.ExpressionBindings.AddRange(new DevExpress.XtraReports.UI.ExpressionBinding[] {
+            new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "Text", "[PC_DETAILS_BY_DATEQuery].[GROUPING]")});
+            this.xrTableCell123.Multiline = true;
+            this.xrTableCell123.Name = "xrTableCell123";
+            this.xrTableCell123.Text = "xrTableCell123";
+            this.xrTableCell123.Weight = 0.79166603088378906D;
             // 
             // xrTableCell4
             // 
@@ -950,7 +962,7 @@
             this.xrTable1.Rows.AddRange(new DevExpress.XtraReports.UI.XRTableRow[] {
             this.xrTableRow1,
             this.xrTableRow3});
-            this.xrTable1.SizeF = new System.Drawing.SizeF(2604F, 30F);
+            this.xrTable1.SizeF = new System.Drawing.SizeF(2674F, 30F);
             this.xrTable1.StylePriority.UseBorderColor = false;
             this.xrTable1.StylePriority.UseBorders = false;
             this.xrTable1.StylePriority.UseBorderWidth = false;
@@ -961,6 +973,7 @@
             // xrTableRow1
             // 
             this.xrTableRow1.Cells.AddRange(new DevExpress.XtraReports.UI.XRTableCell[] {
+            this.xrTableCell121,
             this.xrTableCell1,
             this.xrTableCell94,
             this.xrTableCell106,
@@ -970,7 +983,6 @@
             this.xrTableCell118,
             this.xrTableCell2,
             this.xrTableCell3,
-            this.xrTableCell10,
             this.xrTableCell13,
             this.xrTableCell18,
             this.xrTableCell20,
@@ -985,6 +997,14 @@
             this.xrTableRow1.Name = "xrTableRow1";
             this.xrTableRow1.StylePriority.UseFont = false;
             this.xrTableRow1.Weight = 1D;
+            // 
+            // xrTableCell121
+            // 
+            this.xrTableCell121.Multiline = true;
+            this.xrTableCell121.Name = "xrTableCell121";
+            this.xrTableCell121.RowSpan = 2;
+            this.xrTableCell121.Text = "IR/Booking No.";
+            this.xrTableCell121.Weight = 0.79166664123535158D;
             // 
             // xrTableCell1
             // 
@@ -1054,15 +1074,8 @@
             // 
             this.xrTableCell3.Multiline = true;
             this.xrTableCell3.Name = "xrTableCell3";
-            this.xrTableCell3.Text = "Yarn";
-            this.xrTableCell3.Weight = 2D;
-            // 
-            // xrTableCell10
-            // 
-            this.xrTableCell10.Multiline = true;
-            this.xrTableCell10.Name = "xrTableCell10";
-            this.xrTableCell10.Text = "Yarn Dyeing";
-            this.xrTableCell10.Weight = 1.5D;
+            this.xrTableCell3.Text = "Yarn + Yarn Dyeing";
+            this.xrTableCell3.Weight = 3.5D;
             // 
             // xrTableCell13
             // 
@@ -1137,6 +1150,7 @@
             // xrTableRow3
             // 
             this.xrTableRow3.Cells.AddRange(new DevExpress.XtraReports.UI.XRTableCell[] {
+            this.xrTableCell122,
             this.xrTableCell26,
             this.xrTableCell95,
             this.xrTableCell107,
@@ -1189,6 +1203,13 @@
             this.xrTableCell104});
             this.xrTableRow3.Name = "xrTableRow3";
             this.xrTableRow3.Weight = 1D;
+            // 
+            // xrTableCell122
+            // 
+            this.xrTableCell122.Multiline = true;
+            this.xrTableCell122.Name = "xrTableCell122";
+            this.xrTableCell122.Text = "xrTableCell122";
+            this.xrTableCell122.Weight = 0.79166664123535158D;
             // 
             // xrTableCell26
             // 
@@ -1278,14 +1299,14 @@
             // 
             this.xrTableCell32.Multiline = true;
             this.xrTableCell32.Name = "xrTableCell32";
-            this.xrTableCell32.Text = "Post Qty.";
+            this.xrTableCell32.Text = "Y.D. Qty.";
             this.xrTableCell32.Weight = 0.5D;
             // 
             // xrTableCell33
             // 
             this.xrTableCell33.Multiline = true;
             this.xrTableCell33.Name = "xrTableCell33";
-            this.xrTableCell33.Text = "Post Amt.";
+            this.xrTableCell33.Text = "Y.D. Amt.";
             this.xrTableCell33.Weight = 0.5D;
             // 
             // xrTableCell34
@@ -1660,9 +1681,9 @@
             this.FilterString = "[calculatedField1] In (?Buyer) And [calculatedField2] In (?Style)";
             this.Font = new DevExpress.Drawing.DXFont("Calibri", 7F);
             this.Landscape = true;
-            this.Margins = new DevExpress.Drawing.DXMargins(24F, 22F, 21.875F, 23F);
+            this.Margins = new DevExpress.Drawing.DXMargins(24F, 22F, 21.875F, 24.04169F);
             this.PageHeight = 850;
-            this.PageWidth = 2650;
+            this.PageWidth = 2720;
             this.PaperKind = DevExpress.Drawing.Printing.DXPaperKind.Custom;
             this.ParameterPanelLayoutItems.AddRange(new DevExpress.XtraReports.Parameters.ParameterPanelLayoutItem[] {
             new DevExpress.XtraReports.Parameters.ParameterLayoutItem(this.Date, DevExpress.XtraReports.Parameters.Orientation.Horizontal),
@@ -1704,7 +1725,6 @@
         private DevExpress.XtraReports.Parameters.RangeStartParameter Date_Start;
         private DevExpress.XtraReports.Parameters.RangeEndParameter Date_End;
         private DevExpress.XtraReports.Parameters.Parameter Date;
-        private DevExpress.XtraReports.UI.XRTableCell xrTableCell10;
         private DevExpress.XtraReports.UI.XRTableCell xrTableCell13;
         private DevExpress.XtraReports.UI.XRTableCell xrTableCell18;
         private DevExpress.XtraReports.UI.XRTableCell xrTableCell20;
@@ -1828,5 +1848,8 @@
         private DevExpress.XtraReports.UI.CalculatedField calculatedField2;
         private DevExpress.XtraReports.UI.CalculatedField calculatedField3;
         private DevExpress.XtraReports.UI.CalculatedField calculatedField4;
+        private DevExpress.XtraReports.UI.XRTableCell xrTableCell123;
+        private DevExpress.XtraReports.UI.XRTableCell xrTableCell121;
+        private DevExpress.XtraReports.UI.XRTableCell xrTableCell122;
     }
 }

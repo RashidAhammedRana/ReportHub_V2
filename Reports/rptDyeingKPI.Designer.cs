@@ -342,7 +342,7 @@
             // 
             // BottomMargin
             // 
-            this.BottomMargin.HeightF = 12.00002F;
+            this.BottomMargin.HeightF = 15.00003F;
             this.BottomMargin.Name = "BottomMargin";
             // 
             // Detail
@@ -359,8 +359,8 @@
             // 
             this.xrTable2.BackColor = System.Drawing.Color.Transparent;
             this.xrTable2.BorderColor = System.Drawing.Color.DarkGray;
-            this.xrTable2.Borders = ((DevExpress.XtraPrinting.BorderSide)((((DevExpress.XtraPrinting.BorderSide.Left | DevExpress.XtraPrinting.BorderSide.Top)
-            | DevExpress.XtraPrinting.BorderSide.Right)
+            this.xrTable2.Borders = ((DevExpress.XtraPrinting.BorderSide)((((DevExpress.XtraPrinting.BorderSide.Left | DevExpress.XtraPrinting.BorderSide.Top) 
+            | DevExpress.XtraPrinting.BorderSide.Right) 
             | DevExpress.XtraPrinting.BorderSide.Bottom)));
             this.xrTable2.BorderWidth = 0.25F;
             this.xrTable2.LocationFloat = new DevExpress.Utils.PointFloat(0F, 0F);
@@ -786,7 +786,7 @@
             // xrTableCell132
             // 
             this.xrTableCell132.ExpressionBindings.AddRange(new DevExpress.XtraReports.UI.ExpressionBinding[] {
-            new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "Text", "[BATCH_NO]")});
+            new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "Text", "[rptDyeingProdQuery].[Reprocess_Qty]")});
             this.xrTableCell132.Font = new DevExpress.Drawing.DXFont("Calibri", 7F);
             this.xrTableCell132.Multiline = true;
             this.xrTableCell132.Name = "xrTableCell132";
@@ -797,8 +797,6 @@
             // 
             // xrTableCell133
             // 
-            this.xrTableCell133.ExpressionBindings.AddRange(new DevExpress.XtraReports.UI.ExpressionBinding[] {
-            new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "Text", "[INHOUSE_DYEING]")});
             this.xrTableCell133.Font = new DevExpress.Drawing.DXFont("Calibri", 7F);
             this.xrTableCell133.Multiline = true;
             this.xrTableCell133.Name = "xrTableCell133";
@@ -935,8 +933,8 @@
             // xrTable1
             // 
             this.xrTable1.BackColor = System.Drawing.Color.WhiteSmoke;
-            this.xrTable1.Borders = ((DevExpress.XtraPrinting.BorderSide)((((DevExpress.XtraPrinting.BorderSide.Left | DevExpress.XtraPrinting.BorderSide.Top)
-            | DevExpress.XtraPrinting.BorderSide.Right)
+            this.xrTable1.Borders = ((DevExpress.XtraPrinting.BorderSide)((((DevExpress.XtraPrinting.BorderSide.Left | DevExpress.XtraPrinting.BorderSide.Top) 
+            | DevExpress.XtraPrinting.BorderSide.Right) 
             | DevExpress.XtraPrinting.BorderSide.Bottom)));
             this.xrTable1.BorderWidth = 0.25F;
             this.xrTable1.LocationFloat = new DevExpress.Utils.PointFloat(0F, 62.99999F);
@@ -1663,7 +1661,7 @@
             this.xrTableCell122.Name = "xrTableCell122";
             this.xrTableCell122.StylePriority.UseFont = false;
             this.xrTableCell122.StylePriority.UseTextAlignment = false;
-            this.xrTableCell122.Text = "No. Of Batch";
+            this.xrTableCell122.Text = "QTY";
             this.xrTableCell122.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
             this.xrTableCell122.Weight = 0.51393046532772235D;
             // 
@@ -1674,7 +1672,7 @@
             this.xrTableCell125.Name = "xrTableCell125";
             this.xrTableCell125.StylePriority.UseFont = false;
             this.xrTableCell125.StylePriority.UseTextAlignment = false;
-            this.xrTableCell125.Text = "QTY";
+            this.xrTableCell125.Text = "%";
             this.xrTableCell125.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
             this.xrTableCell125.Weight = 0.51393046532772235D;
             // 
@@ -1736,8 +1734,8 @@
             // 
             this.xrTable4.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(236)))), ((int)(((byte)(245)))), ((int)(((byte)(255)))));
             this.xrTable4.BorderColor = System.Drawing.Color.DarkGray;
-            this.xrTable4.Borders = ((DevExpress.XtraPrinting.BorderSide)((((DevExpress.XtraPrinting.BorderSide.Left | DevExpress.XtraPrinting.BorderSide.Top)
-            | DevExpress.XtraPrinting.BorderSide.Right)
+            this.xrTable4.Borders = ((DevExpress.XtraPrinting.BorderSide)((((DevExpress.XtraPrinting.BorderSide.Left | DevExpress.XtraPrinting.BorderSide.Top) 
+            | DevExpress.XtraPrinting.BorderSide.Right) 
             | DevExpress.XtraPrinting.BorderSide.Bottom)));
             this.xrTable4.BorderWidth = 0.25F;
             this.xrTable4.Font = new DevExpress.Drawing.DXFont("Arial", 9.75F, DevExpress.Drawing.DXFontStyle.Bold);
@@ -2292,7 +2290,7 @@
             // xrTableCell163
             // 
             this.xrTableCell163.ExpressionBindings.AddRange(new DevExpress.XtraReports.UI.ExpressionBinding[] {
-            new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "Text", "[rptDyeingProdQuery].[NO_Of_Batch]/sumCount([BATCH_NO])*100")});
+            new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "Text", "sumDSum([rptDyeingProdQuery].[Reprocess_Qty])")});
             this.xrTableCell163.Font = new DevExpress.Drawing.DXFont("Calibri", 7F, DevExpress.Drawing.DXFontStyle.Bold);
             this.xrTableCell163.Multiline = true;
             this.xrTableCell163.Name = "xrTableCell163";
@@ -2308,7 +2306,7 @@
             // xrTableCell164
             // 
             this.xrTableCell164.ExpressionBindings.AddRange(new DevExpress.XtraReports.UI.ExpressionBinding[] {
-            new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "Text", "[rptDyeingProdQuery].[Reprocess_Qty]/sumSum([INHOUSE_DYEING])\n*100")});
+            new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "Text", "(sumDSum([rptDyeingProdQuery.Reprocess_Qty])/sumSum([INHOUSE_DYEING]))*100")});
             this.xrTableCell164.Font = new DevExpress.Drawing.DXFont("Calibri", 7F, DevExpress.Drawing.DXFontStyle.Bold);
             this.xrTableCell164.Multiline = true;
             this.xrTableCell164.Name = "xrTableCell164";
@@ -2359,7 +2357,8 @@
             // GroupHeader1
             // 
             this.GroupHeader1.GroupFields.AddRange(new DevExpress.XtraReports.UI.GroupField[] {
-            new DevExpress.XtraReports.UI.GroupField("PROD_DATE", DevExpress.XtraReports.UI.XRColumnSortOrder.Ascending)});
+            new DevExpress.XtraReports.UI.GroupField("PROD_DATE", DevExpress.XtraReports.UI.XRColumnSortOrder.Ascending),
+            new DevExpress.XtraReports.UI.GroupField("WORKING_COMPANY", DevExpress.XtraReports.UI.XRColumnSortOrder.Ascending)});
             this.GroupHeader1.HeightF = 0.8333333F;
             this.GroupHeader1.Name = "GroupHeader1";
             // 
@@ -2374,8 +2373,8 @@
             // 
             this.xrTable3.BackColor = System.Drawing.Color.Transparent;
             this.xrTable3.BorderColor = System.Drawing.Color.DarkGray;
-            this.xrTable3.Borders = ((DevExpress.XtraPrinting.BorderSide)((((DevExpress.XtraPrinting.BorderSide.Left | DevExpress.XtraPrinting.BorderSide.Top)
-            | DevExpress.XtraPrinting.BorderSide.Right)
+            this.xrTable3.Borders = ((DevExpress.XtraPrinting.BorderSide)((((DevExpress.XtraPrinting.BorderSide.Left | DevExpress.XtraPrinting.BorderSide.Top) 
+            | DevExpress.XtraPrinting.BorderSide.Right) 
             | DevExpress.XtraPrinting.BorderSide.Bottom)));
             this.xrTable3.BorderWidth = 0.25F;
             this.xrTable3.LocationFloat = new DevExpress.Utils.PointFloat(0F, 0F);
@@ -2930,7 +2929,7 @@
             // xrTableCell136
             // 
             this.xrTableCell136.ExpressionBindings.AddRange(new DevExpress.XtraReports.UI.ExpressionBinding[] {
-            new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "Text", "[rptDyeingProdQuery].[NO_Of_Batch]/sumCount([BATCH_NO])*100")});
+            new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "Text", "sumDSum([rptDyeingProdQuery.Reprocess_Qty])")});
             this.xrTableCell136.Font = new DevExpress.Drawing.DXFont("Calibri", 7F);
             this.xrTableCell136.Multiline = true;
             this.xrTableCell136.Name = "xrTableCell136";
@@ -2946,7 +2945,7 @@
             // xrTableCell137
             // 
             this.xrTableCell137.ExpressionBindings.AddRange(new DevExpress.XtraReports.UI.ExpressionBinding[] {
-            new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "Text", "[rptDyeingProdQuery].[Reprocess_Qty]/sumSum([INHOUSE_DYEING])\n*100")});
+            new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "Text", "(sumDSum([rptDyeingProdQuery.Reprocess_Qty])/sumSum([INHOUSE_DYEING]))*100")});
             this.xrTableCell137.Font = new DevExpress.Drawing.DXFont("Calibri", 7F);
             this.xrTableCell137.Multiline = true;
             this.xrTableCell137.Name = "xrTableCell137";
@@ -2955,7 +2954,7 @@
             xrSummary64.Running = DevExpress.XtraReports.UI.SummaryRunning.Group;
             this.xrTableCell137.Summary = xrSummary64;
             this.xrTableCell137.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
-            this.xrTableCell137.TextFormatString = "{0:0.0}";
+            this.xrTableCell137.TextFormatString = "{0:#.00}";
             this.xrTableCell137.Weight = 0.51392824217638711D;
             // 
             // xrTableCell138
@@ -3134,7 +3133,7 @@
             this.DataSource = this.sqlDataSource1;
             this.Font = new DevExpress.Drawing.DXFont("Arial", 9.75F);
             this.Landscape = true;
-            this.Margins = new DevExpress.Drawing.DXMargins(20F, 18F, 20.83333F, 12.00002F);
+            this.Margins = new DevExpress.Drawing.DXMargins(20F, 18F, 20.83333F, 15.00003F);
             this.PageHeight = 927;
             this.PageWidth = 1550;
             this.PaperKind = DevExpress.Drawing.Printing.DXPaperKind.Custom;
@@ -3303,11 +3302,8 @@
         private DevExpress.XtraReports.UI.XRTableCell xrTableCell135;
         private DevExpress.XtraReports.UI.XRTableCell xrTableCell126;
         private DevExpress.XtraReports.UI.XRTableCell xrTableCell127;
-        private DevExpress.XtraReports.UI.XRTableCell xrTableCell125;
         private DevExpress.XtraReports.UI.XRTableCell xrTableCell128;
         private DevExpress.XtraReports.UI.XRTableCell xrTableCell131;
-        private DevExpress.XtraReports.UI.XRTableCell xrTableCell136;
-        private DevExpress.XtraReports.UI.XRTableCell xrTableCell137;
         private DevExpress.XtraReports.UI.XRTableCell xrTableCell138;
         private DevExpress.XtraReports.UI.XRTableCell xrTableCell139;
         private DevExpress.XtraReports.UI.CalculatedField s_avg_qty;
@@ -3362,10 +3358,13 @@
         private DevExpress.XtraReports.UI.XRTableCell xrTableCell160;
         private DevExpress.XtraReports.UI.XRTableCell xrTableCell161;
         private DevExpress.XtraReports.UI.XRTableCell xrTableCell162;
-        private DevExpress.XtraReports.UI.XRTableCell xrTableCell163;
         private DevExpress.XtraReports.UI.XRTableCell xrTableCell164;
         private DevExpress.XtraReports.UI.XRTableCell xrTableCell165;
         private DevExpress.XtraReports.UI.XRTableCell xrTableCell166;
         private DevExpress.XtraReports.UI.CalculatedField s_royl_qty;
+        private DevExpress.XtraReports.UI.XRTableCell xrTableCell137;
+        private DevExpress.XtraReports.UI.XRTableCell xrTableCell125;
+        private DevExpress.XtraReports.UI.XRTableCell xrTableCell163;
+        private DevExpress.XtraReports.UI.XRTableCell xrTableCell136;
     }
 }

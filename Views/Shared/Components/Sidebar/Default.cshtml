@@ -9,8 +9,8 @@
 <style>
 
     /* =========================================
-       SIDEBAR WRAPPER
-    ========================================= */
+           SIDEBAR WRAPPER
+        ========================================= */
 
     .sidebar-wrapper {
         width: 250px;
@@ -34,16 +34,16 @@
     }
 
     /* =========================================
-       HIDE SIDEBAR
-    ========================================= */
+           HIDE SIDEBAR
+        ========================================= */
 
     body.sidebar-hidden .sidebar-wrapper {
         transform: translateX(-100%);
     }
 
     /* =========================================
-       BRAND
-    ========================================= */
+           BRAND
+        ========================================= */
 
     .brand {
         text-align: center;
@@ -67,8 +67,8 @@
     }
 
     /* =========================================
-       MODULE BUTTON
-    ========================================= */
+           MODULE BUTTON
+        ========================================= */
 
     .module-button {
         width: calc(100% - 20px);
@@ -116,20 +116,26 @@
     }
 
     /* =========================================
-       SUBMENU
-    ========================================= */
+           SUBMENU  (Grid technique — unlimited items)
+        ========================================= */
 
     .submenu {
-        max-height: 0;
-        overflow: hidden;
-        transition: max-height .3s ease;
+        display: grid;
+        grid-template-rows: 0fr;
+        transition: grid-template-rows .3s ease;
         background: rgba(0,0,0,.16);
         margin: 0 10px;
         border-radius: 7px;
+        overflow: hidden;
     }
 
         .submenu.show {
-            max-height: 1000px;
+            grid-template-rows: 1fr;
+        }
+
+        .submenu > .submenu-inner {
+            overflow: hidden;
+            min-height: 0;
         }
 
         .submenu a {
@@ -161,8 +167,8 @@
             }
 
     /* =========================================
-       MODULE AREA
-    ========================================= */
+           MODULE AREA
+        ========================================= */
 
     .sidebar-menu {
         flex: 1;
@@ -170,8 +176,8 @@
     }
 
     /* =========================================
-       LOGOUT
-    ========================================= */
+           LOGOUT
+        ========================================= */
 
     .logout-section {
         padding: 12px 10px 18px;
@@ -206,8 +212,8 @@
         }
 
     /* =========================================
-       SCROLLBAR
-    ========================================= */
+           SCROLLBAR
+        ========================================= */
 
     .sidebar::-webkit-scrollbar {
         width: 5px;
@@ -223,8 +229,8 @@
     }
 
     /* =========================================
-       MOBILE RESPONSIVE
-    ========================================= */
+           MOBILE RESPONSIVE
+        ========================================= */
 
     @@media (max-width: 767px) {
 
@@ -300,10 +306,10 @@
                     <span class="module-left">
 
                         <i class="bi @(module.Key.ToLower().Contains("report")
-                                                       ? "bi-file-earmark-bar-graph"
-                                                       : module.Key.ToLower().Contains("setting")
-                                                           ? "bi-gear-fill"
-                                                           : "bi-folder2-open") module-icon"></i>
+                                                                                  ? "bi-file-earmark-bar-graph"
+                                                                                  : module.Key.ToLower().Contains("setting")
+                                                                                      ? "bi-gear-fill"
+                                                                                      : "bi-folder2-open") module-icon"></i>
 
                     <span>@module.Key</span>
 
@@ -314,21 +320,25 @@
                 </button>
 
 
-                <!-- SUBMENU -->
+                <!-- SUBMENU (inner wrapper সহ) -->
 
                 <div class="submenu" id="@moduleId">
 
-                @foreach (var menu in module)
-                    {
-                        <a href="@Url.Content(menu.Url)"
-                           data-menu-id="@menu.MenuId">
+                    <div class="submenu-inner">
 
-                            <i class="bi bi-circle-fill"></i>
+                    @foreach (var menu in module)
+                        {
+                            <a href="@Url.Content(menu.Url)"
+                               data-menu-id="@menu.MenuId">
 
-                            <span>@menu.MenuName</span>
+                                <i class="bi bi-circle-fill"></i>
 
-                        </a>
-                    }
+                                <span>@menu.MenuName</span>
+
+                            </a>
+                        }
+
+                    </div>
 
                 </div>
             }
