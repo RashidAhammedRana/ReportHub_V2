@@ -333,6 +333,7 @@
             this.COMPANY.Name = "COMPANY";
             staticListLookUpSettings1.LookUpValues.Add(new DevExpress.XtraReports.Parameters.LookUpValue("Tropical Knitex Ltd.", null));
             staticListLookUpSettings1.LookUpValues.Add(new DevExpress.XtraReports.Parameters.LookUpValue("Cotton Club BD Ltd.", null));
+            staticListLookUpSettings1.LookUpValues.Add(new DevExpress.XtraReports.Parameters.LookUpValue("Cotton Club BD Ltd [Seamless]", null));
             this.COMPANY.ValueSourceSettings = staticListLookUpSettings1;
             // 
             // TopMargin

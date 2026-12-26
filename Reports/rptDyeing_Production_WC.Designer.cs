@@ -55,6 +55,7 @@
             this.xrTableCell18 = new DevExpress.XtraReports.UI.XRTableCell();
             this.xrTableCell41 = new DevExpress.XtraReports.UI.XRTableCell();
             this.xrTableCell19 = new DevExpress.XtraReports.UI.XRTableCell();
+            this.xrTableCell55 = new DevExpress.XtraReports.UI.XRTableCell();
             this.xrTableCell20 = new DevExpress.XtraReports.UI.XRTableCell();
             this.xrTableCell21 = new DevExpress.XtraReports.UI.XRTableCell();
             this.xrTableCell22 = new DevExpress.XtraReports.UI.XRTableCell();
@@ -88,6 +89,7 @@
             this.xrTableCell1 = new DevExpress.XtraReports.UI.XRTableCell();
             this.xrTableCell40 = new DevExpress.XtraReports.UI.XRTableCell();
             this.xrTableCell2 = new DevExpress.XtraReports.UI.XRTableCell();
+            this.xrTableCell54 = new DevExpress.XtraReports.UI.XRTableCell();
             this.xrTableCell3 = new DevExpress.XtraReports.UI.XRTableCell();
             this.xrTableCell4 = new DevExpress.XtraReports.UI.XRTableCell();
             this.xrTableCell5 = new DevExpress.XtraReports.UI.XRTableCell();
@@ -128,8 +130,6 @@
             this.xrTableCell49 = new DevExpress.XtraReports.UI.XRTableCell();
             this.xrTableCell50 = new DevExpress.XtraReports.UI.XRTableCell();
             this.xrTableCell51 = new DevExpress.XtraReports.UI.XRTableCell();
-            this.xrTableCell54 = new DevExpress.XtraReports.UI.XRTableCell();
-            this.xrTableCell55 = new DevExpress.XtraReports.UI.XRTableCell();
             ((System.ComponentModel.ISupportInitialize)(this.xrTable2)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.xrTable5)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.xrRichText1)).BeginInit();
@@ -237,6 +237,17 @@
             this.xrTableCell19.StylePriority.UseFont = false;
             this.xrTableCell19.Text = "Batch No.";
             this.xrTableCell19.Weight = 1.5230893322992307D;
+            // 
+            // xrTableCell55
+            // 
+            this.xrTableCell55.ExpressionBindings.AddRange(new DevExpress.XtraReports.UI.ExpressionBinding[] {
+            new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "Text", "[BUYER_NAME]")});
+            this.xrTableCell55.Font = new DevExpress.Drawing.DXFont("Calibri", 8F);
+            this.xrTableCell55.Multiline = true;
+            this.xrTableCell55.Name = "xrTableCell55";
+            this.xrTableCell55.StylePriority.UseFont = false;
+            this.xrTableCell55.Text = "xrTableCell55";
+            this.xrTableCell55.Weight = 1.098686509546875D;
             // 
             // xrTableCell20
             // 
@@ -633,6 +644,13 @@
             this.xrTableCell2.Text = "Batch No.";
             this.xrTableCell2.Weight = 1.5230901612126129D;
             // 
+            // xrTableCell54
+            // 
+            this.xrTableCell54.Multiline = true;
+            this.xrTableCell54.Name = "xrTableCell54";
+            this.xrTableCell54.Text = "Buyer";
+            this.xrTableCell54.Weight = 1.0986869240035659D;
+            // 
             // xrTableCell3
             // 
             this.xrTableCell3.Multiline = true;
@@ -904,6 +922,7 @@
             this.Company.Name = "Company";
             staticListLookUpSettings1.LookUpValues.Add(new DevExpress.XtraReports.Parameters.LookUpValue("Tropical Knitex Ltd.", null));
             staticListLookUpSettings1.LookUpValues.Add(new DevExpress.XtraReports.Parameters.LookUpValue("Cotton Club BD Ltd.", null));
+            staticListLookUpSettings1.LookUpValues.Add(new DevExpress.XtraReports.Parameters.LookUpValue("Cotton Club BD Ltd [Seamless]", null));
             this.Company.ValueSourceSettings = staticListLookUpSettings1;
             // 
             // Date_Start
@@ -1032,24 +1051,6 @@
             this.xrTableCell51.Text = "Total";
             this.xrTableCell51.TextFormatString = "{0:#,#}";
             this.xrTableCell51.Weight = 0.61966834383352032D;
-            // 
-            // xrTableCell54
-            // 
-            this.xrTableCell54.Multiline = true;
-            this.xrTableCell54.Name = "xrTableCell54";
-            this.xrTableCell54.Text = "Buyer";
-            this.xrTableCell54.Weight = 1.0986869240035659D;
-            // 
-            // xrTableCell55
-            // 
-            this.xrTableCell55.ExpressionBindings.AddRange(new DevExpress.XtraReports.UI.ExpressionBinding[] {
-            new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "Text", "[BUYER_NAME]")});
-            this.xrTableCell55.Font = new DevExpress.Drawing.DXFont("Calibri", 8F);
-            this.xrTableCell55.Multiline = true;
-            this.xrTableCell55.Name = "xrTableCell55";
-            this.xrTableCell55.StylePriority.UseFont = false;
-            this.xrTableCell55.Text = "xrTableCell55";
-            this.xrTableCell55.Weight = 1.098686509546875D;
             // 
             // rptDyeing_Production_WC
             // 
