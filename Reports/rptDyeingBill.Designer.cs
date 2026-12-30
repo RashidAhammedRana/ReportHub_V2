@@ -463,7 +463,6 @@
             new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "Text", "[BATCH_QNTY]")});
             this.tableCell28.Font = new DevExpress.Drawing.DXFont("Calibri", 8F);
             this.tableCell28.Name = "tableCell28";
-            this.tableCell28.ProcessDuplicatesMode = DevExpress.XtraReports.UI.ProcessDuplicatesMode.Merge;
             this.tableCell28.StyleName = "DetailData1";
             this.tableCell28.StylePriority.UseFont = false;
             this.tableCell28.StylePriority.UseTextAlignment = false;
