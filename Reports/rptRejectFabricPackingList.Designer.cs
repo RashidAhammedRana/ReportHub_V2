@@ -38,6 +38,7 @@
             DevExpress.XtraReports.UI.XRSummary xrSummary1 = new DevExpress.XtraReports.UI.XRSummary();
             DevExpress.XtraReports.UI.XRSummary xrSummary2 = new DevExpress.XtraReports.UI.XRSummary();
             DevExpress.XtraReports.Parameters.DynamicListLookUpSettings dynamicListLookUpSettings1 = new DevExpress.XtraReports.Parameters.DynamicListLookUpSettings();
+            DevExpress.XtraReports.Parameters.StaticListLookUpSettings staticListLookUpSettings1 = new DevExpress.XtraReports.Parameters.StaticListLookUpSettings();
             DevExpress.XtraReports.Parameters.DynamicListLookUpSettings dynamicListLookUpSettings2 = new DevExpress.XtraReports.Parameters.DynamicListLookUpSettings();
             this.sqlDataSource1 = new DevExpress.DataAccess.Sql.SqlDataSource(this.components);
             this.TopMargin = new DevExpress.XtraReports.UI.TopMarginBand();
@@ -60,7 +61,9 @@
             this.tableCell6 = new DevExpress.XtraReports.UI.XRTableCell();
             this.tableCell7 = new DevExpress.XtraReports.UI.XRTableCell();
             this.tableCell8 = new DevExpress.XtraReports.UI.XRTableCell();
+            this.xrTableCell1 = new DevExpress.XtraReports.UI.XRTableCell();
             this.tableCell9 = new DevExpress.XtraReports.UI.XRTableCell();
+            this.xrTableCell3 = new DevExpress.XtraReports.UI.XRTableCell();
             this.tableCell10 = new DevExpress.XtraReports.UI.XRTableCell();
             this.tableCell11 = new DevExpress.XtraReports.UI.XRTableCell();
             this.tableCell12 = new DevExpress.XtraReports.UI.XRTableCell();
@@ -74,7 +77,9 @@
             this.tableCell17 = new DevExpress.XtraReports.UI.XRTableCell();
             this.tableCell18 = new DevExpress.XtraReports.UI.XRTableCell();
             this.tableCell19 = new DevExpress.XtraReports.UI.XRTableCell();
+            this.xrTableCell2 = new DevExpress.XtraReports.UI.XRTableCell();
             this.tableCell20 = new DevExpress.XtraReports.UI.XRTableCell();
+            this.xrTableCell4 = new DevExpress.XtraReports.UI.XRTableCell();
             this.tableCell21 = new DevExpress.XtraReports.UI.XRTableCell();
             this.tableCell22 = new DevExpress.XtraReports.UI.XRTableCell();
             this.tableCell23 = new DevExpress.XtraReports.UI.XRTableCell();
@@ -107,6 +112,8 @@
             this.Date_End = new DevExpress.XtraReports.Parameters.RangeEndParameter();
             this.Date = new DevExpress.XtraReports.Parameters.Parameter();
             this.company = new DevExpress.XtraReports.Parameters.Parameter();
+            this.calculatedField1 = new DevExpress.XtraReports.UI.CalculatedField();
+            this.Type = new DevExpress.XtraReports.Parameters.Parameter();
             this.IR = new DevExpress.XtraReports.Parameters.Parameter();
             ((System.ComponentModel.ISupportInitialize)(this.xrRichText1)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.table1)).BeginInit();
@@ -134,7 +141,7 @@
             storedProcQuery2.Name = "Query";
             storedProcQuery2.StoredProcName = "COMPANY";
             storedProcQuery3.Name = "Query_1";
-            storedProcQuery3.StoredProcName = "BOOKING_NO";
+            storedProcQuery3.StoredProcName = "CONTROL_NO";
             this.sqlDataSource1.Queries.AddRange(new DevExpress.DataAccess.Sql.SqlQuery[] {
             storedProcQuery1,
             storedProcQuery2,
@@ -258,7 +265,9 @@
             this.tableCell6,
             this.tableCell7,
             this.tableCell8,
+            this.xrTableCell1,
             this.tableCell9,
+            this.xrTableCell3,
             this.tableCell10,
             this.tableCell11,
             this.tableCell12,
@@ -304,7 +313,7 @@
             this.tableCell6.StylePriority.UseTextAlignment = false;
             this.tableCell6.Text = "KNITTING SOURCE";
             this.tableCell6.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleRight;
-            this.tableCell6.Weight = 0.057762381348619093D;
+            this.tableCell6.Weight = 0.049749568754869244D;
             // 
             // tableCell7
             // 
@@ -313,7 +322,7 @@
             this.tableCell7.StyleName = "DetailCaption1";
             this.tableCell7.StylePriority.UseFont = false;
             this.tableCell7.Text = "DYE COMPANY";
-            this.tableCell7.Weight = 0.096436198232677267D;
+            this.tableCell7.Weight = 0.082013121478891643D;
             // 
             // tableCell8
             // 
@@ -322,7 +331,17 @@
             this.tableCell8.StyleName = "DetailCaption1";
             this.tableCell8.StylePriority.UseFont = false;
             this.tableCell8.Text = "PRODUCT NAME DETAILS";
-            this.tableCell8.Weight = 0.189662592434554D;
+            this.tableCell8.Weight = 0.16053635713851977D;
+            // 
+            // xrTableCell1
+            // 
+            this.xrTableCell1.Font = new DevExpress.Drawing.DXFont("Calibri", 8F);
+            this.xrTableCell1.Multiline = true;
+            this.xrTableCell1.Name = "xrTableCell1";
+            this.xrTableCell1.StyleName = "DetailCaption1";
+            this.xrTableCell1.StylePriority.UseFont = false;
+            this.xrTableCell1.Text = "Type";
+            this.xrTableCell1.Weight = 0.051562124643569678D;
             // 
             // tableCell9
             // 
@@ -331,7 +350,17 @@
             this.tableCell9.StyleName = "DetailCaption1";
             this.tableCell9.StylePriority.UseFont = false;
             this.tableCell9.Text = "COLOR NAME";
-            this.tableCell9.Weight = 0.16780586143922552D;
+            this.tableCell9.Weight = 0.099127322771610113D;
+            // 
+            // xrTableCell3
+            // 
+            this.xrTableCell3.Font = new DevExpress.Drawing.DXFont("Calibri", 8F);
+            this.xrTableCell3.Multiline = true;
+            this.xrTableCell3.Name = "xrTableCell3";
+            this.xrTableCell3.StyleName = "DetailCaption1";
+            this.xrTableCell3.StylePriority.UseFont = false;
+            this.xrTableCell3.Text = "Booking No.";
+            this.xrTableCell3.Weight = 0.0686785386676154D;
             // 
             // tableCell10
             // 
@@ -400,7 +429,9 @@
             this.tableCell17,
             this.tableCell18,
             this.tableCell19,
+            this.xrTableCell2,
             this.tableCell20,
+            this.xrTableCell4,
             this.tableCell21,
             this.tableCell22,
             this.tableCell23,
@@ -466,7 +497,7 @@
             this.tableCell17.StylePriority.UseTextAlignment = false;
             this.tableCell17.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
             this.tableCell17.TextFormatString = "{0:C2}";
-            this.tableCell17.Weight = 0.057762380144770323D;
+            this.tableCell17.Weight = 0.049749567362919217D;
             // 
             // tableCell18
             // 
@@ -480,7 +511,7 @@
             this.tableCell18.StylePriority.UsePadding = false;
             this.tableCell18.StylePriority.UseTextAlignment = false;
             this.tableCell18.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
-            this.tableCell18.Weight = 0.096436257070809D;
+            this.tableCell18.Weight = 0.082013179978440778D;
             // 
             // tableCell19
             // 
@@ -494,7 +525,23 @@
             this.tableCell19.StylePriority.UsePadding = false;
             this.tableCell19.StylePriority.UseTextAlignment = false;
             this.tableCell19.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
-            this.tableCell19.Weight = 0.18966253480027104D;
+            this.tableCell19.Weight = 0.16053630051998311D;
+            // 
+            // xrTableCell2
+            // 
+            this.xrTableCell2.ExpressionBindings.AddRange(new DevExpress.XtraReports.UI.ExpressionBinding[] {
+            new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "Text", "[calculatedField1]")});
+            this.xrTableCell2.Font = new DevExpress.Drawing.DXFont("Calibri", 8F);
+            this.xrTableCell2.Multiline = true;
+            this.xrTableCell2.Name = "xrTableCell2";
+            this.xrTableCell2.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
+            this.xrTableCell2.StyleName = "DetailData1";
+            this.xrTableCell2.StylePriority.UseFont = false;
+            this.xrTableCell2.StylePriority.UsePadding = false;
+            this.xrTableCell2.StylePriority.UseTextAlignment = false;
+            this.xrTableCell2.Text = "xrTableCell2";
+            this.xrTableCell2.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
+            this.xrTableCell2.Weight = 0.051562124154507255D;
             // 
             // tableCell20
             // 
@@ -508,7 +555,23 @@
             this.tableCell20.StylePriority.UsePadding = false;
             this.tableCell20.StylePriority.UseTextAlignment = false;
             this.tableCell20.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
-            this.tableCell20.Weight = 0.16780589862688067D;
+            this.tableCell20.Weight = 0.099127353460361389D;
+            // 
+            // xrTableCell4
+            // 
+            this.xrTableCell4.ExpressionBindings.AddRange(new DevExpress.XtraReports.UI.ExpressionBinding[] {
+            new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "Text", "[BOOKING_NO]")});
+            this.xrTableCell4.Font = new DevExpress.Drawing.DXFont("Calibri", 8F);
+            this.xrTableCell4.Multiline = true;
+            this.xrTableCell4.Name = "xrTableCell4";
+            this.xrTableCell4.Padding = new DevExpress.XtraPrinting.PaddingInfo(2, 2, 0, 0, 100F);
+            this.xrTableCell4.StyleName = "DetailData1";
+            this.xrTableCell4.StylePriority.UseFont = false;
+            this.xrTableCell4.StylePriority.UsePadding = false;
+            this.xrTableCell4.StylePriority.UseTextAlignment = false;
+            this.xrTableCell4.Text = "xrTableCell4";
+            this.xrTableCell4.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
+            this.xrTableCell4.Weight = 0.068678545166519278D;
             // 
             // tableCell21
             // 
@@ -845,6 +908,22 @@
             dynamicListLookUpSettings1.ValueMember = "COMPANY_NAME";
             this.company.ValueSourceSettings = dynamicListLookUpSettings1;
             // 
+            // calculatedField1
+            // 
+            this.calculatedField1.DataMember = "REJECT_FABRIC_BY_DATE";
+            this.calculatedField1.Expression = "Iif([BOOKING_NO] like \'%SMN%\',\'SAMPLE\' ,\'BULK\' )";
+            this.calculatedField1.Name = "calculatedField1";
+            // 
+            // Type
+            // 
+            this.Type.Description = "Select Booking Type";
+            this.Type.MultiValue = true;
+            this.Type.Name = "Type";
+            this.Type.SelectAllValues = true;
+            staticListLookUpSettings1.LookUpValues.Add(new DevExpress.XtraReports.Parameters.LookUpValue("SAMPLE", null));
+            staticListLookUpSettings1.LookUpValues.Add(new DevExpress.XtraReports.Parameters.LookUpValue("BULK", null));
+            this.Type.ValueSourceSettings = staticListLookUpSettings1;
+            // 
             // IR
             // 
             this.IR.Description = "Select Internal Reference";
@@ -872,11 +951,14 @@
             this.GroupFooter1,
             this.GroupFooter2,
             this.ReportFooter});
+            this.CalculatedFields.AddRange(new DevExpress.XtraReports.UI.CalculatedField[] {
+            this.calculatedField1});
             this.ComponentStorage.AddRange(new System.ComponentModel.IComponent[] {
             this.sqlDataSource1});
             this.DataMember = "REJECT_FABRIC_BY_DATE";
             this.DataSource = this.sqlDataSource1;
-            this.FilterString = "[WORKING_COMPANY] In (?company) And [GROUPING] In (?IR)";
+            this.FilterString = "[WORKING_COMPANY] In (?company) And [calculatedField1] In (?Type) And [GROUPING] " +
+    "In (?IR)";
             this.Font = new DevExpress.Drawing.DXFont("Arial", 9.75F);
             this.Landscape = true;
             this.Margins = new DevExpress.Drawing.DXMargins(50F, 50F, 34.375F, 28.65499F);
@@ -886,11 +968,13 @@
             this.ParameterPanelLayoutItems.AddRange(new DevExpress.XtraReports.Parameters.ParameterPanelLayoutItem[] {
             new DevExpress.XtraReports.Parameters.ParameterLayoutItem(this.Date, DevExpress.XtraReports.Parameters.Orientation.Horizontal),
             new DevExpress.XtraReports.Parameters.ParameterLayoutItem(this.company, DevExpress.XtraReports.Parameters.Orientation.Horizontal),
-            new DevExpress.XtraReports.Parameters.ParameterLayoutItem(this.IR, DevExpress.XtraReports.Parameters.Orientation.Horizontal)});
+            new DevExpress.XtraReports.Parameters.ParameterLayoutItem(this.IR, DevExpress.XtraReports.Parameters.Orientation.Horizontal),
+            new DevExpress.XtraReports.Parameters.ParameterLayoutItem(this.Type, DevExpress.XtraReports.Parameters.Orientation.Horizontal)});
             this.Parameters.AddRange(new DevExpress.XtraReports.Parameters.Parameter[] {
             this.Date,
             this.company,
-            this.IR});
+            this.IR,
+            this.Type});
             this.StyleSheet.AddRange(new DevExpress.XtraReports.UI.XRControlStyle[] {
             this.Title,
             this.GroupCaption1,
@@ -985,6 +1069,12 @@
         private DevExpress.XtraReports.Parameters.Parameter Date;
         private DevExpress.XtraReports.UI.XRRichText xrRichText1;
         private DevExpress.XtraReports.Parameters.Parameter company;
+        private DevExpress.XtraReports.UI.XRTableCell xrTableCell1;
+        private DevExpress.XtraReports.UI.XRTableCell xrTableCell2;
+        private DevExpress.XtraReports.UI.XRTableCell xrTableCell4;
+        private DevExpress.XtraReports.UI.CalculatedField calculatedField1;
+        private DevExpress.XtraReports.UI.XRTableCell xrTableCell3;
+        private DevExpress.XtraReports.Parameters.Parameter Type;
         private DevExpress.XtraReports.Parameters.Parameter IR;
     }
 }
